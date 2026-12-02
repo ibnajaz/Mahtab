@@ -13,7 +13,7 @@
 7. Test on a real phone, with airplane mode and with GPS permission denied.
 
 ## Before upload
-- Package name `com.seaway.mahtab` is permanent once published. Change it in capacitor.config.json first if you want another.
+- Package name `com.abdulahad.mahtab` is permanent once published. Change it in capacitor.config.json first if you want another.
 - Host the privacy policy and paste the URL in Play Console.
 - Enrol in Play App Signing. Fill Data safety and content rating (see store/listing.md).
 - Check Google's current rules for new personal developer accounts (closed testing requirement) and the current target API level.
