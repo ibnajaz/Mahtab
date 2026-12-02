@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" id="themeColor" content="#000000">
+<title>Mahtab · Seafarer's prayer times</title>
+<style>
+/* ---------- Tokens: "Night watch" (dark) and "Chart paper" (light) ---------- */
+:root{
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+  --r-lg:26px;--r-md:18px;--r-sm:13px;--pad:clamp(14px,3.2vw,32px);
+}
+:root[data-theme="dark"]{
+  --bg:#000;--bg2:#161617;--card:#101011;--card2:#1b1b1c;--line:#323234;
+  --tx:#f0ebdd;--dim:#9d9a92;--brass:#e2bb68;--brass-ink:#1b1405;--sea:#55c4b1;--coral:#f0856f;
+  --night:#000;--twi:#18150e;--day:#2b2517;--star:#fff;--ring:#e2bb6888;
+  --glow:0 0 60px #e2bb6a14;
+}
+:root[data-theme="light"]{
+  --bg:#e6eef0;--bg2:#dbe6e9;--card:#f7fafa;--card2:#e9f0f2;--line:#b7cbd1;
+  --tx:#0f2338;--dim:#506579;--brass:#7d5a10;--brass-ink:#fff8e6;--sea:#0b6f63;--coral:#b23a28;
+  --night:#c3d3da;--twi:#d3e1e6;--day:#f8f3df;--star:#0f2338;--ring:#7d5a1099;
+  --glow:none;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 var(--sans);min-height:100dvh;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+/* star field (dark) / faint chart grid (light) */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+:root[data-theme="dark"] body::before{
+  background:
+   radial-gradient(1.2px 1.2px at 12% 18%,#fff9 50%,transparent 51%),
+   radial-gradient(1px 1px at 78% 8%,#fff8 50%,transparent 51%),
+   radial-gradient(1.4px 1.4px at 44% 31%,#ffe9a8aa 50%,transparent 51%),
+   radial-gradient(1px 1px at 90% 44%,#fff7 50%,transparent 51%),
+   radial-gradient(1.2px 1.2px at 22% 62%,#fff8 50%,transparent 51%),
+   radial-gradient(1px 1px at 63% 77%,#fff7 50%,transparent 51%),
+   radial-gradient(1.4px 1.4px at 8% 90%,#ffe9a899 50%,transparent 51%),
+   radial-gradient(1px 1px at 55% 12%,#fff6 50%,transparent 51%),
+   var(--bg);
+  background-size:230px 230px,310px 310px,370px 370px,270px 270px,190px 190px,330px 330px,410px 410px,170px 170px,100% 100%}
+:root[data-theme="light"] body::before{
+  background:linear-gradient(#0f23380d 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,#0f23380d 1px,transparent 1px) 0 0/32px 100%,var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(var(--pad),env(safe-area-inset-left)) 0 max(var(--pad),env(safe-area-inset-right))}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.brand svg{width:28px;height:28px;flex:none;color:var(--brass)}
+.brand b{display:block;font:600 17px/1.1 var(--serif);letter-spacing:.01em}
+.brand span{display:block;font-size:12px;color:var(--dim)}
+.ib{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.ib svg{width:21px;height:21px}
+.ib:hover{border-color:var(--brass)}
+.chip{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;
+  font-size:13px;color:var(--dim);margin:0 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip b{color:var(--tx);font-weight:600}
+.chipbar{padding-top:8px}
+
+/* ---------- Bottom navigation ---------- */
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.bar .wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding-top:6px;padding-bottom:6px}
+nav.bar button{background:none;border:0;border-radius:14px;padding:7px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--dim);font-size:12px;min-height:54px}
+nav.bar svg{width:23px;height:23px}
+nav.bar button[aria-current="page"]{color:var(--brass);background:color-mix(in srgb,var(--brass) 13%,transparent)}
+nav.bar button[aria-current="page"] span{font-weight:600}
+
+/* ---------- Common ---------- */
+h2{font:600 22px/1.2 var(--serif);margin:18px 0 4px}
+h3{font:600 15px/1.3 var(--sans);margin:0 0 8px;color:var(--tx)}
+.lead{color:var(--dim);margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;margin:0 0 12px}
+.card.tight{padding:6px 14px}
+.dim{color:var(--dim)}.brass{color:var(--brass)}.sea{color:var(--sea)}.coral{color:var(--coral)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:9px 16px;min-height:42px;font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--brass)}
+.btn.pri{background:var(--brass);color:var(--brass-ink);border-color:var(--brass);font-weight:600}
+.btn.sm{min-height:36px;padding:6px 13px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:default}
+label.f{display:block;font-size:13px;color:var(--dim)}
+label.f>span{display:block;margin-bottom:4px}
+input,select{width:100%;min-height:44px;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;font:inherit;font-size:16px}
+input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--brass)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:380px){.g3{grid-template-columns:1fr 1fr}}
+.kv{width:100%;border-collapse:collapse}
+.kv th,.kv td{padding:9px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:baseline}
+.kv tr:last-child th,.kv tr:last-child td{border-bottom:0}
+.kv th{font-weight:400;color:var(--dim);padding-right:12px;font-size:14px}
+.kv td{text-align:right;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 10px 9px}
+.tile small{display:block;color:var(--dim);font-size:12px}
+.tile b{display:block;font:600 22px/1.2 var(--serif);margin:2px 0}
+.tile i{display:block;font-style:normal;font-size:12px;color:var(--dim)}
+@media(max-width:400px){.tile b{font-size:19px}}
+.note{font-size:12.5px;color:var(--dim);margin:8px 2px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--brass) 18%,transparent);color:var(--brass)}
+.pill.sea{background:color-mix(in srgb,var(--sea) 18%,transparent);color:var(--sea)}
+
+/* ---------- Today ---------- */
+.hero{position:relative;border:1px solid var(--line);border-radius:32px;padding:14px 14px 8px;margin:12px 0;overflow:hidden;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--card2) 80%,transparent),var(--card));box-shadow:var(--glow)}
+.datebar{display:flex;align-items:center;gap:6px}
+.datebar .lbl{flex:1;text-align:center;font-size:14px;color:var(--dim)}
+.datebar .lbl b{color:var(--tx);font-weight:600}
+.datebar .ib{width:38px;height:38px}
+.nowline{text-align:center;margin:10px 0 0;font-size:14px;color:var(--dim);min-height:21px}
+.nextname{text-align:center;font:600 30px/1.1 var(--serif);margin:4px 0 0}
+.count{text-align:center;font:500 52px/1.05 var(--serif);color:var(--brass);letter-spacing:.01em;margin:4px 0 2px}
+.count small{font-size:20px}
+.nextat{text-align:center;color:var(--dim);font-size:14px;margin-bottom:4px}
+svg.dial{display:block;width:100%;max-width:560px;margin:4px auto 0;height:auto}
+.times .p{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 8px 11px 12px;border-bottom:1px solid var(--line);border-left:3px solid transparent;align-items:baseline}
+.times .p:last-child{border-bottom:0}
+.times .p .n{font-weight:600}
+.times .p .n small{font-weight:400;color:var(--dim);margin-left:6px;font-size:12.5px}
+.times .p .t{font:500 26px/1 var(--serif);text-align:right}
+.times .p .u{grid-column:1/-1;font-size:12.5px;color:var(--dim)}
+.times .p.now{border-left-color:var(--sea);background:color-mix(in srgb,var(--sea) 9%,transparent)}
+.times .p.next{border-left-color:var(--brass);background:color-mix(in srgb,var(--brass) 10%,transparent)}
+.times .p.next .t{color:var(--brass)}
+.strip{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:var(--r-lg);padding:12px 14px;margin:0 0 10px}
+.strip:hover{border-color:var(--brass)}
+.strip .ico{width:46px;height:46px;flex:none;border-radius:50%;background:var(--card2);display:grid;place-items:center;color:var(--brass)}
+.strip .ico svg{width:30px;height:30px}
+.strip b{display:block}.strip span{display:block;color:var(--dim);font-size:13.5px}
+.strip .go{margin-left:auto;color:var(--dim)}
+
+/* ---------- Tables ---------- */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);margin:0 0 12px}
+table.tt{border-collapse:collapse;width:100%;font-size:14.5px}
+table.tt th,table.tt td{padding:9px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+table.tt thead th{position:sticky;top:0;background:var(--card2);font-weight:600;font-size:12.5px;color:var(--dim);z-index:1}
+table.tt td:first-child,table.tt th:first-child{text-align:left;padding-left:12px;position:sticky;left:0;background:var(--card);z-index:1}
+table.tt thead th:first-child{background:var(--card2);z-index:2}
+table.tt tbody tr{cursor:pointer}
+table.tt tbody tr:hover td{background:color-mix(in srgb,var(--brass) 7%,var(--card))}
+table.tt tr.today td{background:color-mix(in srgb,var(--brass) 22%,var(--card));font-weight:600}
+table.tt tr.fri td{background:color-mix(in srgb,var(--sea) 16%,var(--card))}
+table.tt tr.odd td{background:color-mix(in srgb,var(--brass) 12%,var(--card))}
+table.tt tr.today td:first-child{background:color-mix(in srgb,var(--brass) 22%,var(--card))}
+table.tt tr.fri td:first-child{background:color-mix(in srgb,var(--sea) 16%,var(--card))}
+table.tt tr.odd td:first-child{background:color-mix(in srgb,var(--brass) 12%,var(--card))}
+table.tt td.dm{color:var(--dim);font-weight:400;font-size:12.5px;text-align:left}
+.pager{display:flex;gap:8px;align-items:center;margin:0 0 12px}
+.pager select{flex:1}
+.pager input{width:92px}
+
+/* ---------- Qibla & Moon ---------- */
+.turn{font:600 24px/1.2 var(--serif);text-align:center;margin:4px 0 2px}
+.turn.ok{color:var(--sea)}
+.sub{text-align:center;color:var(--dim);font-size:14px;margin:0 0 6px}
+svg.fig{display:block;width:min(100%,340px);height:auto;margin:6px auto}
+svg.wide{display:block;width:100%;height:auto}
+.strip12{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:8px 0 2px}
+.strip12 div{text-align:center;font-size:10.5px;line-height:1.2;padding:5px 0 4px;border-radius:10px;background:var(--card2);color:var(--dim);min-height:48px}
+.strip12 div b{display:block;font-size:13px;color:var(--tx)}
+.strip12 div.hit{background:var(--brass);color:var(--brass-ink)}.strip12 div.hit b{color:var(--brass-ink)}
+.verdict{border-radius:var(--r-lg);padding:14px 16px;margin:0 0 12px;font:600 18px/1.3 var(--serif);border:1px solid var(--line);background:var(--card)}
+.verdict.A{border-color:var(--sea);background:color-mix(in srgb,var(--sea) 14%,var(--card))}
+.verdict.B{border-color:var(--sea)}
+.verdict.C{border-color:var(--brass)}
+.verdict.D{border-color:var(--coral)}
+.verdict small{display:block;font:400 13.5px/1.4 var(--sans);color:var(--dim);margin-top:5px}
+.scale{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 0}
+.scale div{border-radius:14px;padding:8px 4px;text-align:center;font-size:12px;border:1px solid var(--line);background:var(--card2);color:var(--dim);position:relative}
+.scale div b{display:block;font-size:15px;color:var(--tx)}
+.scale div.on{background:var(--brass);color:var(--brass-ink);border-color:var(--brass)}.scale div.on b{color:var(--brass-ink)}
+.path tr.obs td{background:color-mix(in srgb,var(--brass) 22%,var(--card));font-weight:600}
+.path tr.below td{color:var(--dim);opacity:.7}
+details.card summary{cursor:pointer;font-weight:600;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"＋";float:right;color:var(--brass)}
+details.card[open] summary::after{content:"－"}
+.ok-t{color:var(--sea)}.bad-t{color:var(--coral)}
+.sr{position:absolute;left:-9999px}
+/* on pure black, a soft top highlight keeps the rounded shapes readable */
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .tile,:root[data-theme="dark"] .strip,:root[data-theme="dark"] .tw,:root[data-theme="dark"] .verdict,:root[data-theme="dark"] .chip,:root[data-theme="dark"] .ib,:root[data-theme="dark"] .btn{box-shadow:inset 0 1px 0 #ffffff14}
+:root[data-theme="dark"] .hero{box-shadow:var(--glow),inset 0 1px 0 #ffffff18}
+/* ambient light when pressing things in night mode */
+.glowfx{position:fixed;z-index:60;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(circle,#ffe2a066 0%,#ffbf5a30 30%,#e2bb6810 55%,transparent 72%);animation:ambient .8s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes ambient{from{opacity:1;transform:scale(.12)}60%{opacity:.8}to{opacity:0;transform:scale(1)}}
+:root[data-theme="dark"] .lit{box-shadow:0 0 0 1px var(--brass),0 0 26px 5px #e2bb6a55,inset 0 0 18px #e2bb6a22!important;border-color:var(--brass)!important;transition:box-shadow .15s}
+:root[data-theme="dark"] button,:root[data-theme="dark"] .strip,:root[data-theme="dark"] summary{transition:box-shadow .5s ease-out,border-color .5s}
+@media(prefers-reduced-motion:reduce){.glowfx{display:none}}
+
+/* ---------- Ramadan night scene: minarets, domes and twinkling lights ---------- */
+.rmd{position:relative;height:268px;border-radius:32px;overflow:hidden;margin:12px 0;border:1px solid #3a2d12;container-type:inline-size;
+  background:linear-gradient(180deg,#02020a 0%,#07071a 45%,#1a1020 72%,#4a2a12 100%);box-shadow:0 0 50px #e2a54a1c}
+.rmd .st{position:absolute;border-radius:50%;background:#fff;animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.rmd .moon{position:absolute;left:50%;margin-left:-38px;top:22px;width:76px;height:76px;filter:drop-shadow(0 0 14px #ffe9a8aa)}
+.rmd .ttl{position:absolute;left:0;right:0;top:112px;text-align:center;pointer-events:none;z-index:2}
+.rmd .ttl h2{margin:0;font:600 28px/1.15 var(--serif);color:#f4e6bd;text-shadow:0 0 18px #e2bb6a88}
+.rmd .ttl .ar{font:600 24px/1.4 "Amiri","Noto Naskh Arabic","Traditional Arabic","Geeza Pro",var(--serif);color:#e2bb68;direction:rtl;text-shadow:0 0 14px #e2bb6a66}
+.rmd .mosque,.rmd .gnd{--mw:clamp(440px,100cqw,560px);--mh:calc(var(--mw)*98/440)}
+.rmd .mosque{position:absolute;bottom:-1px;left:50%;width:var(--mw);height:var(--mh);margin-left:calc(var(--mw)/-2)}
+.rmd .gnd{position:absolute;left:0;right:0;bottom:-1px;height:calc(var(--mh)*26/98 + 1px);background:linear-gradient(#0b0710,#000)}
+.rmd .tl{animation:tl 2s ease-in-out infinite;filter:drop-shadow(0 0 2px #ffd36e)}
+@keyframes tl{0%,100%{opacity:.18}50%{opacity:1}}
+.rmstat{text-align:center;margin:-2px 0 12px;font-size:14.5px;color:var(--dim)}
+.rmstat b{color:var(--brass);font-weight:600}
+@media(prefers-reduced-motion:reduce){.rmd .st{animation:none}.rmd .tl{animation:none;opacity:.85}}
+@media(prefers-reduced-motion:no-preference){.fade{animation:fd .35s ease-out}@keyframes fd{from{opacity:.0}to{opacity:1}}}
+
+/* ---------- Credits ---------- */
+a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:inherit}
+a.btn.pri{color:var(--brass-ink)}
+.credit{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.credit .av{width:50px;height:50px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--brass);color:var(--brass-ink);font:600 19px/1 var(--serif)}
+.credit .who{flex:1;min-width:150px}
+.credit .who small{display:block;color:var(--dim);font-size:12.5px}
+.credit .who b{display:block;font:600 18px/1.25 var(--serif)}
+.credit .fine{flex-basis:100%;margin:0}
+
+/* ---------- Responsive: small phones, landscape, tablet, desktop ---------- */
+.count{font-size:clamp(40px,11vw,60px)}
+.nextname{font-size:clamp(26px,7vw,36px)}
+.tgrid{display:block}
+@media(max-width:360px){
+  .g2{grid-template-columns:1fr}
+  .times .p .t{font-size:23px}
+  nav.bar button{font-size:11px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+  nav.bar button{min-height:44px;flex-direction:row;justify-content:center;gap:6px;padding:4px 2px}
+  nav.bar svg{width:20px;height:20px}
+  .rmd{height:230px}
+}
+@media(min-width:600px){
+  .rmd{height:310px}
+  h2{font-size:26px}
+  .times .p .t{font-size:28px}
+}
+@media(min-width:820px){
+  .tgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 18px;align-items:start}
+  .tgrid>.hero{grid-column:1;grid-row:1}
+  .tgrid>#links{grid-column:1;grid-row:2}
+  .tgrid>.times{grid-column:2;grid-row:1/span 2;margin-top:12px}
+  .tgrid>.note{grid-column:1/-1}
+  .times .p{padding:14px 12px 14px 16px}
+  .card{padding:18px}
+  .tiles{gap:12px}
+  .card svg.wide{max-height:380px}
+}
+@media(min-width:900px) and (min-height:520px){
+  /* bottom bar becomes a left navigation rail */
+  body{padding-left:104px;padding-bottom:32px}
+  nav.bar{top:0;right:auto;width:104px;border-top:0;border-right:1px solid var(--line);padding:env(safe-area-inset-top) 0 0 env(safe-area-inset-left)}
+  nav.bar .wrap{display:flex;flex-direction:column;justify-content:center;height:100%;gap:8px;padding:12px 10px;max-width:none}
+  nav.bar button{min-height:68px;font-size:12.5px;width:100%}
+  nav.bar button:hover{color:var(--tx)}
+  #view[data-v="settings"],#view[data-v="qibla"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
+  #view[data-v="settings"]>:is(h2,.lead,details,.row,.credit-card){grid-column:1/-1}
+  #view[data-v="qibla"]>:is(h2,.lead){grid-column:1/-1}
+  #view[data-v="moon"]{max-width:880px}
+  .rmd{height:340px}
+}
+@media(min-width:1500px){
+  body{font-size:17px}
+  .wrap{max-width:1320px}
+}
+
+/* ---- onboarding, disclaimer, messages ---- */
+.disc{display:block;width:100%;text-align:center;font-size:12px;line-height:1.35;color:var(--dim);padding:7px 10px;margin:0 0 2px;border-radius:12px;background:transparent}
+.disc u{color:var(--brass);text-underline-offset:2px}
+#onb{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+#onb[hidden]{display:none}
+.onb-in{max-width:620px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) var(--pad) 30px}
+.onb-hero{text-align:center;padding:14px 0 18px}
+.onb-hero svg{width:54px;height:54px;color:var(--brass)}
+.onb-hero h1{font:600 28px/1.15 var(--serif);margin:10px 0 8px}
+.onb-hero .lead{margin:0 auto;max-width:46ch}
+body.onb-open{overflow:hidden}
+body.onb-open>:not(#onb):not(script){visibility:hidden}
+.msg{font-size:12.5px;color:var(--dim);margin:8px 2px 0}
+.msg.ok{color:var(--sea)}.msg.bad{color:var(--coral)}
+.errs{list-style:none;margin:10px 0 0;padding:10px 14px;border-radius:14px;border:1px solid var(--coral);color:var(--coral);font-size:13.5px}
+.errs li+li{margin-top:4px}
+.warnbox{border:1px solid var(--brass);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:13.5px}
+.disclaimer{border-color:var(--brass)}
+.agree{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--tx)}
+.agree input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--brass)}
+.btn.grow{flex:1;justify-content:center}
+td.na{color:var(--dim);opacity:.7;font-style:italic}
+#toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--card2);border:1px solid var(--line);color:var(--tx);padding:10px 16px;border-radius:999px;font-size:13.5px;z-index:120;transition:.25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.prose h3{margin:16px 0 4px}.prose h3:first-child{margin-top:0}.prose p{margin:4px 0;font-size:14px;line-height:1.5}
+textarea{width:100%;margin-top:10px;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.4 ui-monospace,monospace}
+.ok-t{color:var(--sea)}.bad-t{color:var(--coral)}
+.ib,.btn,.disc,#nav button{-webkit-tap-highlight-color:transparent}
+.seg{gap:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 20.2A9.5 9.5 0 0 1 11.6 6.3a9.5 9.5 0 1 0 12.1 12.4 9.4 9.4 0 0 1-2.2 1.5z" fill="currentColor" fill-opacity=".18"/><path d="M23 5l1.1 2.6 2.6 1.1-2.6 1.1L23 12.4l-1.1-2.6-2.6-1.1 2.6-1.1z" fill="currentColor"/></svg>
+      <div><b>Mahtab</b><span>Seafarer's prayer times</span></div>
+    </div>
+    <button class="ib" id="themeBtn" aria-label="Switch between dark and light theme"></button>
+    <button class="ib" id="setBtn" aria-label="Position and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="wrap chipbar"><button class="chip" id="chip" aria-label="Open position and settings"></button></div>
+</header>
+<div class="wrap discwrap"><button class="disc" id="discBar" type="button">Calculation aid only. Your local religious authority takes precedence. <u>Details</u></button></div>
+<main class="wrap" id="view" tabindex="-1"></main>
+<nav class="bar" aria-label="Sections"><div class="wrap" id="nav"></div></nav>
+
+<div id="onb" hidden role="dialog" aria-modal="true" aria-label="First-time setup"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* =====================================================================
+   CORE ENGINE  (pure functions, no DOM)
+   ANDROID PORT NOTE: everything between CORE-START and CORE-END is
+   framework-free maths. It maps 1:1 to Kotlin (Double, kotlin.math).
+   Times are returned as whole minutes after local (ship's) midnight.
+   ===================================================================== */
+//CORE-START
+const RAD = Math.PI / 180, DEG = 180 / Math.PI;
+const mod = (a, n) => ((a % n) + n) % n;
+const sind = a => Math.sin(a * RAD), cosd = a => Math.cos(a * RAD), tand = a => Math.tan(a * RAD);
+const clamp1 = x => Math.min(1, Math.max(-1, x));
+
+/* [Fajr angle, Isha angle, Isha minutes after sunset (0 = use angle)] */
+const METHODS = {
+  "Muslim World League": [18, 17, 0],
+  "Umm al-Qura (Makkah)": [18.5, 0, 90],
+  "Egyptian General Authority": [19.5, 17.5, 0],
+  "Univ. of Islamic Sciences, Karachi": [18, 18, 0],
+  "ISNA (North America)": [15, 15, 0],
+  "Gulf Region": [19.5, 0, 90],
+  "Custom (edit here)": null
+};
+/* [Asr shadow factor, Isha preferred-time fraction of the night] */
+const MADHABS = { "Shafi'i": [1, 1 / 3], "Hanbali": [1, 0.5], "Maliki": [1, 1 / 3], "Salafi": [1, 0.5], "Hanafi": [2, 0.5] };
+
+function posOf(S) {
+  return {
+    lat: (S.latD + S.latM / 60) * (S.latH === "S" ? -1 : 1),
+    lon: (S.lonD + S.lonM / 60) * (S.lonH === "W" ? -1 : 1)
+  };
+}
+const methodOf = S => METHODS[S.meth] || [S.cF, S.cI, S.cM];
+
+/* ---- Sun: NOAA equations, evaluated at local noon of the date ---- */
+function sunNoon(y, m, d, tz) {
+  const jd = Date.UTC(y, m, d) / 864e5 + 2440587.5 + 0.5 - tz / 24;
+  const U = (jd - 2451545) / 36525;
+  const V = mod(280.46646 + U * (36000.76983 + U * 0.0003032), 360);
+  const W = 357.52911 + U * (35999.05029 - 0.0001537 * U);
+  const X = 0.016708634 - U * (0.000042037 + 1.267e-7 * U);
+  const Y = sind(W) * (1.914602 - U * (0.004817 + 0.000014 * U)) + sind(2 * W) * (0.019993 - 0.000101 * U) + sind(3 * W) * 0.000289;
+  const AA = V + Y - 0.00569 - 0.00478 * sind(125.04 - 1934.136 * U);
+  const AB = 23 + (26 + (21.448 - U * (46.815 + U * (0.00059 - U * 0.001813))) / 60) / 60;
+  const AC = AB + 0.00256 * cosd(125.04 - 1934.136 * U);
+  const dec = Math.asin(sind(AC) * sind(AA)) * DEG;
+  const AE = tand(AC / 2) ** 2;
+  const eq = 4 * DEG * (AE * sind(2 * V) - 2 * X * sind(W) + 4 * X * AE * sind(W) * cosd(2 * V) - 0.5 * AE * AE * sind(4 * V) - 1.25 * X * X * sind(2 * W));
+  return { dec, eq };
+}
+
+/* ---- Prayer times for one date. Returns whole minutes (NaN = n/a). ---- */
+function calcDay(y, m, d, S) {
+  const { lat, lon } = posOf(S);
+  const [fa, ia, im] = methodOf(S), [af, fr] = MADHABS[S.madh];
+  const { dec, eq } = sunNoon(y, m, d, S.tz);
+  const noon = (720 - 4 * lon - eq + S.tz * 60) / 1440;               // fraction of day
+  const ha = a => {
+    const v = (sind(a) - sind(lat) * sind(dec)) / (cosd(lat) * cosd(dec));
+    return Math.abs(v) <= 1 ? Math.acos(v) * DEG : NaN;
+  };
+  const hs = ha(-0.833), hf = ha(-fa), hi = im > 0 ? 0 : ha(-ia);
+  const hA = ha(Math.atan(1 / (af + tand(Math.abs(lat - dec)))) * DEG);
+  const r = f => Math.round(f * 1440);
+  const okF = isFinite(hf), okS = isFinite(hs);
+  const out = {
+    suh: okF ? r(noon - hf / 360 - S.suh / 1440) : NaN,
+    fajr: okF ? r(noon - hf / 360) : NaN,
+    rise: okS ? r(noon - hs / 360) : NaN,
+    zohar: r(noon + S.offD / 1440),
+    asr: isFinite(hA) ? r(noon + hA / 360) : NaN,
+    set: okS ? r(noon + hs / 360) : NaN,
+    mag: okS ? r(noon + hs / 360 + S.offM / 1440) : NaN,
+    isha: im > 0 ? (okS ? r(noon + hs / 360 + im / 1440) : NaN) : (isFinite(hi) ? r(noon + hi / 360) : NaN),
+    iend: (okS && okF) ? mod(r(noon + hs / 360 + fr * (1 + (noon - hf / 360) - (noon + hs / 360))), 1440) : NaN,
+    noon, dec, lat, lon
+  };
+  out.fast = (isFinite(out.fajr) && isFinite(out.mag)) ? out.mag - out.fajr : NaN;   // Fajr -> Maghrib, as in the workbook
+  return out;
+}
+/* Sun altitude (degrees) at a given minute of the day, for the sun-path chart. */
+function sunAltAt(c, minute) {
+  const H = (minute / 1440 - c.noon) * 360;
+  return Math.asin(sind(c.lat) * sind(c.dec) + cosd(c.lat) * cosd(c.dec) * cosd(H)) * DEG;
+}
+
+/* ---- Qibla ---- */
+function clockText(rel) {
+  const r = rel / 30, i = Math.floor(r), f = r % 1;
+  const a = mod(i + 11, 12) + 1, b = mod(i + 12, 12) + 1;
+  if (f < 0.25) return a + " o'clock";
+  if (f <= 0.75) return "between " + a + " and " + b + " o'clock";
+  return b + " o'clock";
+}
+function qibla(S, gyro, gyroErr) {
+  const { lat, lon } = posOf(S), k = 21.4225, dl = (39.8262 - lon) * RAD;
+  const bearing = mod(Math.atan2(Math.sin(dl), cosd(lat) * tand(k) - sind(lat) * Math.cos(dl)) * DEG, 360);
+  const c = sind(lat) * sind(k) + cosd(lat) * cosd(k) * Math.cos(dl);
+  const nm = Math.acos(clamp1(c)) * DEG * 60;
+  const heading = mod(gyro + gyroErr, 360);
+  const rel = mod(bearing - heading, 360);
+  return { bearing, nm, km: nm * 1.852, heading, rel, gyroOnQibla: mod(bearing - gyroErr, 360), clock: clockText(rel) };
+}
+function turnText(rel) {
+  if (rel < 1 || rel > 359) return "Bow points to Qibla";
+  return rel <= 180 ? "Turn starboard (right) " + Math.round(rel) + "°" : "Turn port (left) " + Math.round(360 - rel) + "°";
+}
+
+/* ---- Moon: Meeus truncated series (ELP-2000/82), Odeh 2004 + Yallop 1997 ---- */
+const LUNAR_LR = [[0, 0, 1, 0, 6288774, -20905355], [2, 0, -1, 0, 1274027, -3699111], [2, 0, 0, 0, 658314, -2955968], [0, 0, 2, 0, 213618, -569925], [0, 1, 0, 0, -185116, 48888], [0, 0, 0, 2, -114332, -3149], [2, 0, -2, 0, 58793, 246158], [2, -1, -1, 0, 57066, -152138], [2, 0, 1, 0, 53322, -170733], [2, -1, 0, 0, 45758, -204586], [0, 1, -1, 0, -40923, -129620], [1, 0, 0, 0, -34720, 108743], [0, 1, 1, 0, -30383, 104755], [2, 0, 0, -2, 15327, 10321], [0, 0, 1, 2, -12528, 0], [0, 0, 1, -2, 10980, 79661], [4, 0, -1, 0, 10675, -34782], [0, 0, 3, 0, 10034, -23210], [4, 0, -2, 0, 8548, -21636], [2, 1, -1, 0, -7888, 24208], [2, 1, 0, 0, -6766, 30824], [1, 0, -1, 0, -5163, -8379], [1, 1, 0, 0, 4987, -16675], [2, -1, 1, 0, 4036, -12831], [2, 0, 2, 0, 3994, -10445], [4, 0, 0, 0, 3861, -11650], [2, 0, -3, 0, 3665, 14403], [0, 1, -2, 0, -2689, -7003], [2, 0, -1, 2, -2602, 0], [2, -1, -2, 0, 2390, 10056], [1, 0, 1, 0, -2348, 6322], [2, -2, 0, 0, 2236, -9884], [0, 1, 2, 0, -2120, 5751], [0, 2, 0, 0, -2069, 0], [2, -2, -1, 0, 2048, -4950], [2, 0, 1, -2, -1773, 4130], [2, 0, 0, 2, -1595, 0], [4, -1, -1, 0, 1215, -3958], [0, 0, 2, 2, -1110, 0], [3, 0, -1, 0, -892, 3258], [2, 1, 1, 0, -810, 2616], [4, -1, -2, 0, 759, -1897], [0, 2, -1, 0, -713, -2117], [2, 2, -1, 0, -700, 2354], [2, 1, -2, 0, 691, 0], [2, -1, 0, -2, 596, 0], [4, 0, 1, 0, 549, -1423], [0, 0, 4, 0, 537, -1117], [4, -1, 0, 0, 520, -1571], [1, 0, -2, 0, -487, -1739]];   // [D, M, M', F, sum_l, sum_r]
+const LUNAR_LB = [[0, 0, 0, 1, 5128122], [0, 0, 1, 1, 280602], [0, 0, 1, -1, 277693], [2, 0, 0, -1, 173237], [2, 0, -1, 1, 55413], [2, 0, -1, -1, 46271], [2, 0, 0, 1, 32573], [0, 0, 2, 1, 17198], [2, 0, 1, -1, 9266], [0, 0, 2, -1, 8822], [2, -1, 0, -1, 8216], [2, 0, -2, -1, 4324], [2, 0, 1, 1, 4200], [2, 1, 0, -1, -3359], [2, -1, -1, 1, 2463], [2, -1, 0, 1, 2211], [2, -1, -1, -1, 2065], [0, 1, -1, -1, -1870], [4, 0, -1, -1, 1828], [0, 1, 0, 1, -1794], [0, 0, 0, 3, -1749], [0, 1, -1, 1, -1565], [1, 0, 0, 1, -1491], [0, 1, 1, 1, -1475], [0, 1, 1, -1, -1410], [0, 1, 0, -1, -1344], [1, 0, 0, -1, -1335], [0, 0, 3, 1, 1107], [4, 0, 0, -1, 1021], [4, 0, -1, 1, 833]];   // [D, M, M', F, sum_b]
+function lunar(T) {
+  const Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T * T;
+  const Dd = 297.8501921 + 445267.1114034 * T - 0.0018819 * T * T;
+  const M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T * T;
+  const Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T * T;
+  const F = 93.272095 + 483202.0175233 * T - 0.0036539 * T * T;
+  const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+  const A1 = 119.75 + 131.849 * T, A2 = 53.09 + 479264.29 * T, A3 = 313.45 + 481266.484 * T;
+  let sl = 0, sr = 0, sb = 0;
+  for (const t of LUNAR_LR) {
+    const e = E ** Math.abs(t[1]), a = t[0] * Dd + t[1] * M + t[2] * Mp + t[3] * F;
+    sl += t[4] * e * sind(a); sr += t[5] * e * cosd(a);
+  }
+  sl += 3958 * sind(A1) + 1962 * sind(Lp - F) + 318 * sind(A2);
+  for (const t of LUNAR_LB) {
+    sb += t[4] * (E ** Math.abs(t[1])) * sind(t[0] * Dd + t[1] * M + t[2] * Mp + t[3] * F);
+  }
+  sb += -2235 * sind(Lp) + 382 * sind(A3) + 175 * sind(A1 - F) + 175 * sind(A1 + F) + 127 * sind(Lp - Mp) - 115 * sind(Lp + Mp);
+  return { lam: mod(Lp + sl / 1e6, 360), bet: sb / 1e6, dis: 385000.56 + sr / 1000 };
+}
+function eq2hor(lam, bet, eps, gmst, lat, lon) {
+  const ra = mod(Math.atan2(sind(lam) * cosd(eps) - tand(bet) * sind(eps), cosd(lam)) * DEG, 360);
+  const dec = Math.asin(sind(bet) * cosd(eps) + cosd(bet) * sind(eps) * sind(lam)) * DEG;
+  const H = mod(gmst + lon - ra + 180, 360) - 180;
+  const alt = Math.asin(sind(lat) * sind(dec) + cosd(lat) * cosd(dec) * cosd(H)) * DEG;
+  const az = mod(Math.atan2(sind(H), cosd(H) * sind(lat) - tand(dec) * cosd(lat)) * DEG + 180, 360);
+  return { ra, dec, H, alt, az };
+}
+const COMPASS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+function phaseName(dlam) {
+  if (dlam < 6 || dlam >= 354) return "New Moon";
+  if (dlam < 84) return "Waxing Crescent";
+  if (dlam < 96) return "First Quarter";
+  if (dlam < 174) return "Waxing Gibbous";
+  if (dlam < 186) return "Full Moon";
+  if (dlam < 264) return "Waning Gibbous";
+  if (dlam < 276) return "Last Quarter";
+  return "Waning Crescent";
+}
+/* date = {y, m(0-11), d}; obsMin = observation minute of ship's day; hdg = TRUE heading of the bow */
+function moonCalc(S, date, obsMin, hdg) {
+  const { lat, lon } = posOf(S);
+  const jd0 = Date.UTC(date.y, date.m, date.d) / 864e5 + 2440587.5 + obsMin / 1440 - S.tz / 24;
+  const T0 = (jd0 - 2451545) / 36525;
+  const L0 = lunar(T0), Lm = lunar((jd0 - 0.5 - 2451545) / 36525), Lpl = lunar((jd0 + 0.5 - 2451545) / 36525);
+  // Sun (apparent) at this instant
+  const Om = 125.04 - 1934.136 * T0;
+  const L0s = mod(280.46646 + T0 * (36000.76983 + T0 * 0.0003032), 360);
+  const Ms = 357.52911 + T0 * (35999.05029 - 0.0001537 * T0);
+  const Cs = sind(Ms) * (1.914602 - T0 * (0.004817 + 0.000014 * T0)) + sind(2 * Ms) * (0.019993 - 0.000101 * T0) + sind(3 * Ms) * 0.000289;
+  const lams = L0s + Cs - 0.00569 - 0.00478 * sind(Om);
+  const eps = 23 + (26 + (21.448 - T0 * (46.815 + T0 * (0.00059 - T0 * 0.001813))) / 60) / 60 + 0.00256 * cosd(Om);
+  const lamA = mod(L0.lam - 0.00478 * sind(Om), 360);
+  const ratel = mod(Lpl.lam - Lm.lam + 180, 360) - 180, rateb = Lpl.bet - Lm.bet;   // deg/day
+  const gmst = mod(280.46061837 + 360.98564736629 * (jd0 - 2451545), 360);
+  const mn = eq2hor(lamA, L0.bet, eps, gmst, lat, lon);
+  const HP = Math.asin(6378.14 / L0.dis) * DEG;
+  const altt = mn.alt - HP * cosd(mn.alt);
+  const alta = altt > -1 ? altt + 1.02 / tand(altt + 10.3 / (altt + 5.11)) / 60 : altt;
+  const sn = eq2hor(lams, 0, eps, gmst, lat, lon);
+  const ARCV = altt - sn.alt;
+  const DAZ = mod(sn.az - mn.az + 180, 360) - 180;
+  const ARCL = Math.acos(clamp1(sind(altt) * sind(sn.alt) + cosd(altt) * cosd(sn.alt) * cosd(DAZ))) * DEG;
+  const psi = Math.acos(clamp1(cosd(L0.bet) * cosd(lamA - lams))) * DEG;
+  const AU = 149597870.7;
+  const phaseAngle = Math.atan2(AU * sind(psi), L0.dis - AU * cosd(psi)) * DEG;
+  const illum = (1 + cosd(phaseAngle)) / 2;
+  const dlam = mod(lamA - lams, 360);
+  const ageh = dlam / (ratel - 0.98565) * 24;
+  const SD = 0.2725 * HP * 60;
+  const W = SD * (1 - cosd(ARCL));
+  const poly = -0.1018 * W ** 3 + 0.7319 * W ** 2 - 6.3226 * W;
+  const V = ARCV - (poly + 7.1651);
+  const q = (ARCV - (11.8371 + poly)) / 10;
+  const applicable = !(dlam > 180 || altt < 0 || ageh > 72);
+  const zone = dlam > 180 ? "–" : altt < 0 ? "D" : ageh > 72 ? "A" : V >= 5.65 ? "A" : V >= 2 ? "B" : V >= -0.96 ? "C" : "D";
+  const ycat = dlam > 180 ? "–" : altt < 0 ? "F" : ageh > 72 ? "A" : q > 0.216 ? "A" : q > -0.014 ? "B" : q > -0.16 ? "C" : q > -0.232 ? "D" : q > -0.293 ? "E" : "F";
+  const relM = mod(mn.az - hdg, 360), relS = mod(sn.az - hdg, 360);
+  const litsign = (dlam < 180 ? 1 : -1) * (lat >= 0 ? 1 : -1);
+  // evening path every 15 minutes, -30 .. +180 from the observation time
+  const path = [];
+  for (let min = -30; min <= 180; min += 15) {
+    const jd = jd0 + min / 1440, g = mod(280.46061837 + 360.98564736629 * (jd - 2451545), 360);
+    const m = eq2hor(lamA + ratel * min / 1440, L0.bet + rateb * min / 1440, eps, g, lat, lon);
+    const s = eq2hor(lams + 0.98565 * min / 1440, 0, eps, g, lat, lon);
+    path.push({ min, mAlt: m.alt - HP * cosd(m.alt), mAz: m.az, sAlt: s.alt, sAz: s.az, mRel: mod(m.az - hdg, 360) });
+  }
+  const k = path.findIndex(p => p.min >= 0 && p.mAlt <= -0.83);
+  let moonset = { state: "none" };     // none = still up 3 h later, set = already set at observation
+  if (k >= 0 && k + 1 <= 3) moonset = { state: "set" };
+  else if (k >= 0) {
+    const a = path[k - 1], b = path[k];
+    moonset = { state: "at", minAfterObs: a.min + (a.mAlt + 0.83) / (a.mAlt - b.mAlt) * 15 };
+  }
+  const verdictKey = dlam > 180 ? (dlam >= 335 ? "waning" : altt < 0 ? "below" : "waningUp") : altt < 0 ? "below" : ageh > 72 ? "old" : zone;
+  return {
+    altt, alta, az: mn.az, HP, dis: L0.dis, SD, sunAlt: sn.alt, sunAz: sn.az, ARCV, DAZ, ARCL, W, V, q, zone, ycat,
+    applicable, illum, dlam, ageh, ageTrue: moonAgeH(jd0), relM, relS, litsign, phase: phaseName(dlam), path, moonset, verdictKey,
+    compass: COMPASS16[mod(Math.round(mn.az / 22.5), 16)]
+  };
+}
+
+/* ---- Moon for the whole day and true age (additions) ---- */
+function moonAltAz(jd, lat, lon) {
+  const T = (jd - 2451545) / 36525, L = lunar(T), Om = 125.04 - 1934.136 * T;
+  const eps = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60 + 0.00256 * cosd(Om);
+  const gmst = mod(280.46061837 + 360.98564736629 * (jd - 2451545), 360);
+  const h = eq2hor(mod(L.lam - 0.00478 * sind(Om), 360), L.bet, eps, gmst, lat, lon);
+  const HP = Math.asin(6378.14 / L.dis) * DEG;
+  return { alt: h.alt - HP * cosd(h.alt), az: h.az };
+}
+/* moonrise and moonset (minutes after midnight, ship's time) for one ship's day; horizon at -0.83 deg like moonCalc */
+function moonRiseSet(S, date) {
+  const { lat, lon } = posOf(S), jd0 = Date.UTC(date.y, date.m, date.d) / 864e5 + 2440587.5 - S.tz / 24;
+  const f = m => moonAltAz(jd0 + m / 1440, lat, lon).alt + 0.83;
+  const rise = [], set = []; let prev = f(0), maxAlt = -90;
+  for (let m = 10; m <= 1440; m += 10) {
+    const cur = f(m);
+    if ((prev < 0) !== (cur < 0)) { let a = m - 10, b = m; for (let i = 0; i < 14; i++) { const c = (a + b) / 2; if ((f(a) < 0) === (f(c) < 0)) a = c; else b = c; } (cur >= 0 ? rise : set).push((a + b) / 2); }
+    prev = cur;
+  }
+  for (let m = 0; m <= 1440; m += 30) maxAlt = Math.max(maxAlt, f(m) - 0.83);
+  return { rise, set, maxAlt, upAtStart: f(0) >= 0 };
+}
+/* hours since the last new Moon (true conjunction in ecliptic longitude), for any age */
+function moonAgeH(jd) {
+  const el = j => {
+    const T = (j - 2451545) / 36525, Om = 125.04 - 1934.136 * T, L = lunar(T);
+    const L0s = mod(280.46646 + T * (36000.76983 + T * 0.0003032), 360), Ms = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+    const Cs = sind(Ms) * (1.914602 - T * (0.004817 + 0.000014 * T)) + sind(2 * Ms) * (0.019993 - 0.000101 * T) + sind(3 * Ms) * 0.000289;
+    return mod(L.lam - 0.00478 * sind(Om) - (L0s + Cs - 0.00569 - 0.00478 * sind(Om)) + 180, 360) - 180;
+  };
+  let t = jd - mod(el(jd), 360) / 12.19;
+  for (let i = 0; i < 5; i++) t -= el(t) / 12.19;
+  return (jd - t) * 24;
+}
+//CORE-END
+
+
+/* =====================================================================
+   APP LAYER (state, screens). Android: each screen = one Compose screen,
+   state = one ViewModel holding the Settings object below.
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const pad = n => String(n).padStart(2, "0");
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAYS3 = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+const DEFAULTS = {
+  latD: "", latM: "", latH: "N", lonD: "", lonM: "", lonH: "E", tz: "", setupDone: false, agreed: false, dev: false, ramManual: false,
+  meth: "Umm al-Qura (Makkah)", madh: "Salafi", offD: 5, offM: 3, suh: 10, cF: 18, cI: 18, cM: 0,
+  dateOv: "", timeOv: "", viewDate: "",
+  gy: 0, ge: 0,
+  ramDay1: "", ramYear: 0,
+  moonDate: "", moonTime: "",
+  dY: 0, dM: -1, full: false,
+  theme: "", view: "today"
+};
+let S = Object.assign({}, DEFAULTS);
+const KEY = "nautilus.v1";
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const num = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+
+/* ---------- date helpers ---------- */
+const parseYMD = s => { const a = s.split("-").map(Number); return { y: a[0], m: a[1] - 1, d: a[2] }; };
+const ymd = o => `${o.y}-${pad(o.m + 1)}-${pad(o.d)}`;
+const addDays = (o, n) => { const t = new Date(Date.UTC(o.y, o.m, o.d + n)); return { y: t.getUTCFullYear(), m: t.getUTCMonth(), d: t.getUTCDate() }; };
+const dayNum = o => Math.round(Date.UTC(o.y, o.m, o.d) / 864e5);
+const wday = o => new Date(Date.UTC(o.y, o.m, o.d)).getUTCDay();
+const fmtDate = o => `${DAYS[wday(o)]} ${o.d} ${MONTHS[o.m]} ${o.y}`;
+function shipClock() {                       // ship's date + time come from the phone clock unless overridden
+  const u = new Date();
+  const date = S.dateOv ? parseYMD(S.dateOv) : { y: u.getFullYear(), m: u.getMonth(), d: u.getDate() };
+  let sec = u.getHours() * 3600 + u.getMinutes() * 60 + u.getSeconds(), fixed = false;
+  if (S.timeOv) { const a = S.timeOv.split(":").map(Number); sec = a[0] * 3600 + a[1] * 60; fixed = true; }
+  return { date, sec, fixed };
+}
+const viewDate = () => S.viewDate ? parseYMD(S.viewDate) : shipClock().date;
+const fmt = m => isFinite(m) ? (m = mod(Math.round(m), 1440), pad(Math.floor(m / 60)) + ":" + pad(m % 60)) : "n/a";
+const fmtHM = m => isFinite(m) ? Math.floor(m / 60) + "h " + pad(Math.round(m % 60)) + "m" : "n/a";
+const tzText = () => "UTC" + (S.tz >= 0 ? "+" : "−") + Math.abs(S.tz);
+const dmText = (d, m, h) => `${Math.abs(d)}°${pad(Math.floor(m))}′${m % 1 ? "" : ""}${h}`;
+const posText = () => `${num(S.latD)}°${num(S.latM).toFixed(1)}′${S.latH} ${num(S.lonD)}°${num(S.lonM).toFixed(1)}′${S.lonH}`;
+const settingsNow = () => ({ ...S, latD: num(S.latD), latM: num(S.latM), lonD: num(S.lonD), lonM: num(S.lonM), tz: num(S.tz), offD: num(S.offD), offM: num(S.offM), suh: num(S.suh), cF: num(S.cF), cI: num(S.cI), cM: num(S.cM) });
+const heading = () => num(S.gy) + num(S.ge);
+const go = (v, extra) => { if (extra) Object.assign(S, extra); location.hash = v; if (location.hash.slice(1) === v) route(); };
+
+/* ---------- icons ---------- */
+const IC = {
+  today: '<circle cx="12" cy="14" r="4"/><path d="M3 18h18M12 5v3M5.6 9.6l1.9 1.9M18.4 9.6l-1.9 1.9"/>',
+  month: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2"/>',
+  ramadan: '<path d="M12 3.5v2.2M7 14a5 5 0 0 1 10 0M6 14h12v7H6zM10.5 21v-3a1.5 1.5 0 0 1 3 0v3M3.5 21V10M2.5 10l1-2.4 1 2.4zM20.5 21V10M19.5 10l1-2.4 1 2.4z"/>',
+  qibla: '<circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2 5.2-5.2 2 2-5.2z" fill="currentColor" fill-opacity=".25"/>',
+  moon: '<path d="M20 14.5A8.2 8.2 0 1 1 10.5 4a6.6 6.6 0 0 0 9.5 10.5z"/>',
+  sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/>',
+  darkmoon: '<path d="M20 14.5A8.2 8.2 0 1 1 10.5 4a6.6 6.6 0 0 0 9.5 10.5z"/>'
+};
+const icon = (n, s = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${s} aria-hidden="true">${IC[n]}</svg>`;
+
+/* ---------- theme ---------- */
+function applyTheme() {
+  const t = S.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  document.documentElement.dataset.theme = t;
+  $("#themeColor").content = t === "dark" ? "#000000" : "#e6eef0";
+  $("#themeBtn").innerHTML = icon(t === "dark" ? "sun" : "darkmoon");
+  $("#themeBtn").title = t === "dark" ? "Switch to light theme" : "Switch to dark theme";
+}
+$("#themeBtn").onclick = () => { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); applyTheme(); refresh(); };
+$("#setBtn").onclick = () => go("settings");
+$("#discBar").onclick = () => go("about");
+$("#chip").onclick = () => go("settings");
+
+/* ---------- navigation ---------- */
+const TABS = [["today", "Today", "today"], ["daily", "Month", "month"], ["ramadan", "Ramadan", "ramadan"], ["qibla", "Qibla", "qibla"], ["moon", "Moon", "moon"]];
+$("#nav").innerHTML = TABS.map(t => `<button data-v="${t[0]}">${icon(t[2])}<span>${t[1]}</span></button>`).join("");
+$$("#nav button").forEach(b => b.onclick = () => go(b.dataset.v));
+
+/* ---------- small SVG helpers ---------- */
+const polar = (deg, r, cx = 0, cy = 0) => [cx + r * Math.sin(deg * RAD), cy - r * Math.cos(deg * RAD)];
+/* ship's compass, bow up. marks = [{rel, color, dash, w, label, dot}] */
+function compassSVG(marks, opts = {}) {
+  let s = `<svg class="fig" viewBox="-120 -120 240 240" role="img" aria-label="${opts.label || "Bridge view, bow up"}">`;
+  s += `<circle r="104" fill="var(--card2)" stroke="var(--line)" stroke-width="2"/><circle r="74" fill="none" stroke="var(--line)" stroke-dasharray="2 5"/>`;
+  for (let i = 0; i < 12; i++) {
+    const a = i * 30, [x1, y1] = polar(a, 98), [x2, y2] = polar(a, 90), [tx, ty] = polar(a, 80);
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--dim)" stroke-width="${i % 3 ? 1 : 2}"/>`;
+    s += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="11" fill="var(--dim)">${i === 0 ? 12 : i}</text>`;
+  }
+  s += `<path d="M0,-112 l-8,16 h16z" fill="var(--tx)"/><text x="14" y="-98" font-size="10" fill="var(--dim)">bow</text>`;
+  for (const m of marks) {
+    const [x, y] = polar(m.rel, m.len || 92);
+    s += `<line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${m.color}" stroke-width="${m.w || 4}" ${m.dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/>`;
+    if (m.dot) s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${m.dot}" fill="${m.fill || m.color}" stroke="var(--bg)" stroke-width="2"/>`;
+    if (m.label) { const [lx, ly] = polar(m.rel, (m.len || 92) + 0); s += `<text x="${lx.toFixed(1)}" y="${(ly + (ly < 0 ? -10 : 18)).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="${m.color}">${m.label}</text>`; }
+  }
+  return s + `<circle r="4" fill="var(--tx)"/></svg>`;
+}
+function downloadCSV(name, rows) {
+  const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* =====================================================================
+   SCREEN: TODAY  (workbook sheet "Data" - today's times, next prayer)
+   ===================================================================== */
+const Today = {
+  mount(el) {
+    el.innerHTML = `
+    <div class="tgrid"><section class="hero fade">
+      <div class="datebar"><button class="ib" id="dPrev" aria-label="Previous day">‹</button><div class="lbl" id="dLbl"></div><button class="ib" id="dNext" aria-label="Next day">›</button></div>
+      <div class="nowline" id="nowLine"></div>
+      <div class="nextname" id="nxName"></div>
+      <div class="count" id="count"></div>
+      <div class="nextat" id="nxAt"></div>
+      <div id="dial"></div>
+    </section>
+    <div class="card times tight" id="times"></div>
+    <div id="links"></div>
+    <p class="note">Solar position uses NOAA equations (about ±1 minute). Times are a calculation aid; follow your local authority where it differs. For a moving vessel, update position and time zone as you cross zones.</p></div>`;
+    $("#dPrev").onclick = () => { S.viewDate = ymd(addDays(viewDate(), -1)); save(); Today.update(); };
+    $("#dNext").onclick = () => { S.viewDate = ymd(addDays(viewDate(), 1)); save(); Today.update(); };
+  },
+  update() {
+    const clock = shipClock(), vd = viewDate(), isToday = dayNum(vd) === dayNum(clock.date), s = settingsNow();
+    const c = calcDay(vd.y, vd.m, vd.d, s); this.c = c; this.isToday = isToday; this.vd = vd;
+    $("#dLbl").innerHTML = `<b>${DAYS[wday(vd)]}</b> · ${vd.d} ${MONTHS[vd.m]} ${vd.y}` + (isToday ? "" : ` <button class="btn sm" id="dBack">Back to today</button>`);
+    if (!isToday) $("#dBack").onclick = () => { S.viewDate = ""; save(); Today.update(); };
+    // ---- next prayer
+    const evs = [["Suhoor ends", c.suh], ["Fajr", c.fajr], ["Sunrise", c.rise], ["Zohar", c.zohar], ["Asr", c.asr], ["Maghrib", c.mag], ["Isha", c.isha]].filter(e => isFinite(e[1]));
+    let nxt = null, nowMin = clock.sec / 60;
+    if (isToday) {
+      nxt = evs.find(e => e[1] * 60 > clock.sec);
+      if (!nxt) { const t = addDays(vd, 1), ct = calcDay(t.y, t.m, t.d, s); nxt = ["Suhoor ends", ct.suh + 1440, true]; }
+    }
+    this.nxt = nxt; this.clock = clock;
+    // ---- current window
+    let nowName = "";
+    if (isToday) {
+      const W = [["Fajr", c.fajr, c.rise], ["Zohar", c.zohar, c.asr], ["Asr", c.asr, c.set], ["Maghrib", c.mag, c.isha], ["Isha", c.isha, c.iend < c.isha ? c.iend + 1440 : c.iend]];
+      const w = W.find(x => isFinite(x[1]) && isFinite(x[2]) && nowMin >= x[1] && nowMin < x[2]);
+      nowName = w ? w[0] : "";
+      this.nowName = nowName;
+    }
+    $("#nowLine").innerHTML = isToday ? (nowName ? `It is <b class="sea">${nowName}</b> time now` : "Between prayer times") : `Prayer times for this date`;
+    const ram = ramadanDayOf(vd), iftar = ram && c.mag;
+    $("#count").style.display = "";
+    if (nxt) {
+      const nm = nxt[0] === "Maghrib" && ram ? "Iftar (Maghrib)" : nxt[0];
+      $("#nxName").textContent = nm; $("#nxAt").textContent = "at " + fmt(nxt[1]) + (nxt[2] ? " tomorrow" : "") + (ram ? " · Ramadan day " + ram : "");
+    } else { $("#nxName").textContent = "Prayer times"; $("#nxAt").textContent = (ram ? "Ramadan day " + ram + " · " : "") + "use the arrows to change day"; $("#count").innerHTML = "";$("#count").style.display = "none"; }
+    // ---- times list
+    const nextKey = nxt ? { "Suhoor ends": "suh", Fajr: "fajr", Sunrise: "rise", Zohar: "zohar", Asr: "asr", Maghrib: "mag", Isha: "isha" }[nxt[0]] : "";
+    const nowKey = { Fajr: "fajr", Zohar: "zohar", Asr: "asr", Maghrib: "mag", Isha: "isha" }[nowName] || "";
+    const P = (k, name, sub, t, until) => `<div class="p ${k === nextKey && !nxt?.[2] || (k === "suh" && nxt?.[2]) ? "next" : k === nowKey ? "now" : ""}"><div class="n">${name}<small>${sub}</small></div><div class="t">${fmt(t)}</div>${until ? `<div class="u">${until}</div>` : ""}</div>`;
+    $("#times").innerHTML =
+      P("suh", "Suhoor ends", "stop eating", c.suh, "") +
+      P("fajr", "Fajr", "begins", c.fajr, `Ends at sunrise, ${fmt(c.rise)}`) +
+      P("rise", "Sunrise", "", c.rise, "") +
+      P("zohar", "Zohar", "after solar noon", c.zohar, `Ends when Asr starts, ${fmt(c.asr)}`) +
+      P("asr", "Asr", "", c.asr, `Ends at sunset, ${fmt(c.set)}`) +
+      P("mag", "Maghrib", "Iftar", c.mag, `Ends when Isha starts, ${fmt(c.isha)}`) +
+      P("isha", "Isha", "", c.isha, `Preferred time ends ${fmt(c.iend)}`);
+    // ---- dial
+    $("#dial").innerHTML = this.dialSVG(c, isToday ? clock.sec / 60 : null);
+    // ---- cross links to the other sheets
+    const q = qibla(s, num(S.gy), num(S.ge)), mn = moonCalc(s, vd, isFinite(c.set) ? c.set : 1080, heading());
+    let html = "";
+    if (ram) html += `<button class="strip" data-go="ramadan"><div class="ico">${icon("ramadan")}</div><div><b>Ramadan ${S.ramYear}, day ${ram} of 30</b><span>Fast ${fmtHM(c.fast)} · Iftar ${fmt(c.mag)} · Suhoor ends ${fmt(c.suh)}</span></div><div class="go">›</div></button>`;
+    html += `<button class="strip" data-go="qibla"><div class="ico">${icon("qibla")}</div><div><b>Qibla ${q.bearing.toFixed(1)}° true</b><span>${turnText(q.rel)} · ${Math.round(q.nm).toLocaleString()} nm to Makkah</span></div><div class="go">›</div></button>`;
+    html += `<button class="strip" data-go="moon" data-moon="${ymd(vd)}"><div class="ico">${icon("moon")}</div><div><b>${mn.phase}</b><span>${(mn.illum * 100).toFixed(0)}% lit at sunset · ${mn.altt > 0 ? "Moon " + mn.altt.toFixed(0) + "° up" : "below horizon"}</span></div><div class="go">›</div></button>`;
+    html += `<button class="strip" data-go="daily"><div class="ico">${icon("month")}</div><div><b>${MONTHS[vd.m]} ${vd.y} timetable</b><span>Every day of the month, same settings</span></div><div class="go">›</div></button>`;
+    $("#links").innerHTML = html;
+    $$("#links .strip").forEach(b => b.onclick = () => go(b.dataset.go, b.dataset.moon ? { moonDate: b.dataset.moon, moonTime: "" } : (b.dataset.go === "daily" ? { dY: vd.y, dM: vd.m } : null)));
+    this.tick();
+  },
+  tick() {
+    if (!this.nxt || !this.isToday) return;
+    const clock = shipClock(); this.clock = clock;
+    let left = this.nxt[1] * 60 - clock.sec;
+    if (left <= 0 && !this.nxt[2]) { this.update(); return; }
+    left = Math.max(0, Math.round(left));
+    const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = left % 60;
+    $("#count").innerHTML = h ? `${h}<small>h</small> ${pad(m)}<small>m</small> ${pad(s)}<small>s</small>` : `${m}<small>m</small> ${pad(s)}<small>s</small>`;
+  },
+  /* 24 h sun-altitude curve with the prayer times plotted on the real sun path */
+  dialSVG(c, nowMin) {
+    const W = 360, X0 = 12, X1 = 348, HY = 112, K = 0.95;
+    const x = t => X0 + (X1 - X0) * t / 1440, y = a => HY - a * K;
+    let pts = [];
+    for (let t = 0; t <= 1440; t += 10) pts.push([x(t), y(sunAltAt(c, t))]);
+    const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("");
+    const day = line + `L${X1},${HY}L${X0},${HY}Z`;
+    let s = `<svg class="dial" viewBox="0 0 ${W} 176" role="img" aria-label="Sun altitude through the day with prayer times">`;
+    s += `<defs><clipPath id="up"><rect x="${X0}" y="0" width="${X1 - X0}" height="${HY}"/></clipPath><clipPath id="dn"><rect x="${X0}" y="${HY}" width="${X1 - X0}" height="80"/></clipPath>
+    <linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brass)" stop-opacity=".55"/><stop offset="1" stop-color="var(--brass)" stop-opacity=".05"/></linearGradient></defs>`;
+    s += `<rect x="${X0}" y="${HY}" width="${X1 - X0}" height="${y(-18) - HY}" fill="var(--twi)" opacity=".8"/>`;
+    s += `<rect x="${X0}" y="${y(-18)}" width="${X1 - X0}" height="${176 - y(-18)}" fill="var(--night)" opacity=".8"/>`;
+    s += `<path d="${day}" fill="url(#dg)" clip-path="url(#up)"/>`;
+    s += `<line x1="${X0}" y1="${HY}" x2="${X1}" y2="${HY}" stroke="var(--dim)" stroke-width="1"/>`;
+    s += `<path d="${line}" fill="none" stroke="var(--brass)" stroke-width="2.4" stroke-linejoin="round"/>`;
+    for (let h = 0; h <= 24; h += 6) s += `<text x="${x(h * 60)}" y="172" font-size="10" fill="var(--dim)" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}">${pad(h)}:00</text>`;
+    const marks = [["F", c.fajr, 0], ["S", c.rise, 0], ["Z", c.zohar, 0], ["A", c.asr, 0], ["M", c.mag, 0], ["I", c.isha, 0]];
+    for (const [l, t] of marks) {
+      if (!isFinite(t)) continue;
+      const tt = mod(t, 1440), px = x(tt), py = y(sunAltAt(c, tt));
+      s += `<line x1="${px}" y1="${py}" x2="${px}" y2="${HY + 24}" stroke="var(--ring)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${px}" cy="${py}" r="4.2" fill="var(--bg)" stroke="var(--brass)" stroke-width="2"/>`;
+      s += `<text x="${px}" y="${HY + 36}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--tx)">${l}</text>`;
+    }
+    if (nowMin != null) {
+      const px = x(nowMin), a = sunAltAt(c, nowMin), py = y(a);
+      s += `<line x1="${px}" y1="6" x2="${px}" y2="150" stroke="var(--sea)" stroke-width="1.2"/><circle cx="${px}" cy="${py}" r="8" fill="${a > 0 ? "var(--brass)" : "var(--sea)"}" stroke="var(--bg)" stroke-width="2.5"/>`;
+    }
+    s += `<text x="${X0 + 2}" y="${HY - 6}" font-size="9.5" fill="var(--dim)">horizon</text><text x="${X0 + 2}" y="${y(-9) + 3}" font-size="9.5" fill="var(--dim)">twilight</text>`;
+    return s + `</svg><div class="note" style="margin-top:0;text-align:center">F Fajr · S Sunrise · Z Zohar · A Asr · M Maghrib · I Isha</div>`;
+  }
+};
+function ramadanDayOf(d) {
+  const n = dayNum(d) - dayNum(parseYMD(S.ramDay1)) + 1;
+  return n >= 1 && n <= 30 ? n : 0;
+}
+
+/* =====================================================================
+   SCREEN: MONTH  (workbook sheet "Daily")
+   ===================================================================== */
+const Daily = {
+  mount(el) {
+    const ship = shipClock().date, y = S.dY || ship.y, m = S.dM < 0 ? ship.m : S.dM;
+    el.innerHTML = `<h2>Monthly timetable</h2><p class="lead" id="dInfo"></p>
+    <div class="pager"><button class="ib" id="mPrev" aria-label="Previous month">‹</button><select id="mSel" aria-label="Month">${MONTHS.map((n, i) => `<option value="${i}">${n}</option>`).join("")}</select><input id="mYear" type="number" inputmode="numeric" aria-label="Year"><button class="ib" id="mNext" aria-label="Next month">›</button></div>
+    <div class="tw"><table class="tt" id="dTab"></table></div>
+    <div class="row"><label class="row" style="gap:8px"><input type="checkbox" id="fullChk"> <span>Also show sunset and end of Isha</span></label><span class="grow"></span><button class="btn sm" id="csv">Save as CSV</button></div>
+    <p class="note">Gold row is today · green rows are Fridays (Jumu'ah). Tap a day to open its full times.</p>`;
+    $("#mSel").value = m; $("#mYear").value = y; $("#fullChk").checked = !!S.full;
+    const step = n => { let mm = num($("#mSel").value) + n, yy = num($("#mYear").value); if (mm < 0) { mm = 11; yy--; } if (mm > 11) { mm = 0; yy++; } $("#mSel").value = mm; $("#mYear").value = yy; this.sync(); };
+    $("#mPrev").onclick = () => step(-1); $("#mNext").onclick = () => step(1);
+    $("#mSel").onchange = () => this.sync(); $("#mYear").oninput = () => this.sync();
+    $("#fullChk").onchange = e => { S.full = e.target.checked; save(); this.update(); };
+    $("#csv").onclick = () => { const r = this.rows(); downloadCSV(`prayer-times-${r.y}-${pad(r.m + 1)}.csv`, [r.head].concat(r.body.map(b => b.cells))); };
+  },
+  sync() { S.dM = num($("#mSel").value); S.dY = num($("#mYear").value) || shipClock().date.y; save(); this.update(); },
+  rows() {
+    const ship = shipClock().date, y = S.dY || ship.y, m = S.dM < 0 ? ship.m : S.dM, s = settingsNow();
+    const cols = [["Suhoor", "suh"], ["Fajr", "fajr"], ["Sunrise", "rise"], ["Zohar", "zohar"], ["Asr", "asr"]].concat(S.full ? [["Sunset", "set"]] : [], [["Maghrib", "mag"], ["Isha", "isha"]], S.full ? [["Isha ends", "iend"]] : []);
+    const n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), body = [];
+    for (let d = 1; d <= n; d++) { const c = calcDay(y, m, d, s), wd = wday({ y, m, d }); body.push({ d, wd, c, cells: [`${y}-${pad(m + 1)}-${pad(d)}`].concat(cols.map(k => fmt(c[k[1]]))) }); }
+    return { y, m, cols, body, head: ["Date"].concat(cols.map(c => c[0])) };
+  },
+  update() {
+    const r = this.rows(), t = shipClock().date;
+    $("#mSel").value = r.m; $("#mYear").value = r.y;
+    $("#dInfo").textContent = `${MONTHS[r.m]} ${r.y} · ${S.meth} · ${S.madh} · ${tzText()}`;
+    $("#dTab").innerHTML = `<thead><tr><th>Date</th>${r.cols.map(c => `<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${r.body.map(b => {
+      const cl = (t.y === r.y && t.m === r.m && t.d === b.d) ? "today" : b.wd === 5 ? "fri" : "";
+      return `<tr class="${cl}" data-d="${r.y}-${pad(r.m + 1)}-${pad(b.d)}"><td>${b.d} ${DAYS3[b.wd]}</td>${r.cols.map(c => `<td>${fmt(b.c[c[1]])}</td>`).join("")}</tr>`;
+    }).join("")}</tbody>`;
+    $$("#dTab tbody tr").forEach(tr => tr.onclick = () => go("today", { viewDate: tr.dataset.d }));
+  }
+};
+
+/* =====================================================================
+   SCREEN: RAMADAN  (workbook sheet "Ramadan")
+   ===================================================================== */
+function ramadanScene() {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let stars = "";
+  for (let i = 0; i < 46; i++) { const s = 1 + rnd() * 1.8; stars += `<span class="st" style="left:${(rnd() * 100).toFixed(1)}%;top:${(rnd() * 62).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;animation-delay:${(rnd() * 3).toFixed(2)}s;animation-duration:${(2.4 + rnd() * 2.6).toFixed(1)}s"></span>`; }
+  /* twinkling lights: trace the domes, the minaret galleries and the roof line */
+  const bulbs = [];
+  const arc = (cx, cy, rx, ry, n) => { for (let i = 0; i < n; i++) { const a = Math.PI * (0.93 - 0.86 * i / (n - 1)); bulbs.push([cx + rx * Math.cos(a), cy - ry * Math.sin(a)]); } };
+  arc(180, 56, 42, 47, 13); arc(116, 66, 24, 25, 7); arc(244, 66, 24, 25, 7); arc(60, 74, 16, 18, 5); arc(300, 74, 16, 18, 5);
+  for (const x of [26.5, 333.5]) for (const dx of [-5.5, 0, 5.5]) bulbs.push([x + dx, 42], [x + dx, 57.8]);
+  for (const x of [-20.5, 380.5]) for (const dx of [-4.5, 0, 4.5]) bulbs.push([x + dx, 47.5]);
+  for (let x = -36; x <= 396; x += 12) if (x < 12 || x > 348) bulbs.push([x, 71]);
+  const lights = bulbs.map((b, i) => `<circle class="tl" cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="1.5" fill="${i % 2 ? "#fff1c9" : "#ffd36e"}" style="animation-delay:-${(rnd() * 2.6).toFixed(2)}s;animation-duration:${(1.5 + rnd() * 1.7).toFixed(1)}s"/>`).join("");
+  const mosque = `<svg class="mosque" viewBox="0 0 440 98" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="mq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0710"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
+    <g transform="translate(40 0)">
+    <g fill="url(#mq)">
+      <rect x="-24" y="34" width="7" height="64"/><path d="M-25.5 34H-15.5L-20.5 20Z"/><rect x="-25.5" y="46" width="10" height="3" rx="1"/>
+      <rect x="377" y="34" width="7" height="64"/><path d="M375.5 34H385.5L380.5 20Z"/><rect x="375.5" y="46" width="10" height="3" rx="1"/>
+      <path d="M138 56C138 30 160 14 180 8C200 14 222 30 222 56Z"/><rect x="138" y="54" width="84" height="44"/>
+      <path d="M92 66C92 52 104 44 116 41C128 44 138 52 138 66Z"/><path d="M222 66C222 52 232 44 244 41C256 44 268 52 268 66Z"/><rect x="92" y="64" width="176" height="34"/>
+      <path d="M44 74C44 64 52 58 60 56C68 58 76 64 76 74Z"/><path d="M284 74C284 64 292 58 300 56C308 58 316 64 316 74Z"/><rect x="-40" y="72" width="440" height="26"/>
+      <rect x="22" y="22" width="9" height="76"/><path d="M19.5 22H33.5L26.5 8Z"/><rect x="19" y="40" width="15" height="4" rx="1"/><rect x="19" y="56" width="15" height="3.5" rx="1"/>
+      <rect x="329" y="22" width="9" height="76"/><path d="M326.5 22H340.5L333.5 8Z"/><rect x="326" y="40" width="15" height="4" rx="1"/><rect x="326" y="56" width="15" height="3.5" rx="1"/>
+    </g>
+    <g stroke="#e2bb68" stroke-width="1.3" fill="none" stroke-linecap="round"><path d="M180 8V-0.5"/><path d="M26.5 8V1M333.5 8V1"/><path d="M-20.5 20V14M380.5 20V14"/></g>
+    <g fill="#ffd36e"><path d="M26.5 1.5a2.6 2.6 0 1 0 2.4 3.6a2 2 0 1 1-2.4-3.6z"/><path d="M333.5 1.5a2.6 2.6 0 1 0 2.4 3.6a2 2 0 1 1-2.4-3.6z"/><path d="M-20.5 8.5a2.2 2.2 0 1 0 2 3a1.7 1.7 0 1 1-2-3z"/><path d="M380.5 8.5a2.2 2.2 0 1 0 2 3a1.7 1.7 0 1 1-2-3z"/></g>
+    ${lights}
+    </g></svg>`;
+  const moon = `<svg class="moon" viewBox="0 0 64 64" aria-hidden="true"><path d="M44 46A24 24 0 1 1 30 8a19 19 0 0 0 14 38z" fill="#f6e4a6"/><path d="M52 12l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z" fill="#fff3c4"/></svg>`;
+  return `<div class="rmd" role="img" aria-label="Ramadan night scene with a crescent moon, minarets and twinkling lights">${stars}${moon}<div class="ttl"><h2 id="rmTitle"></h2><div class="ar" lang="ar">رمضان كريم</div></div><div class="gnd"></div>${mosque}</div><div class="rmstat" id="rmStat"></div>`;
+}
+const Ramadan = {
+  mount(el) {
+    el.innerHTML = ramadanScene() + `<p class="lead">Suhoor, Iftar and prayer times for every day of the month.</p>
+    <div class="card"><div class="g2"><label class="f"><span>Ramadan day 1 (set the announced date)</span><input type="date" id="rd1"></label>
+    <label class="f"><span>Hijri year</span><input type="number" inputmode="numeric" id="ry"></label></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" id="eve">Look for the hilal on the eve</button><button class="btn sm" id="csv">Save as CSV</button></div></div>
+    <div class="tw"><table class="tt" id="rTab"></table></div>
+    <div class="card"><h3>Fasting hours, Fajr to Iftar</h3><div id="rChart"></div></div>
+    <p class="note">Gold-tinted rows: the coming night is an odd night of the last ten (Laylat al-Qadr is sought). Day 30 exists only if the month completes 30 days. Tap a day to open its full times.</p>`;
+    $("#rd1").value = S.ramDay1; $("#ry").value = S.ramYear;
+    $("#rd1").oninput = e => { if (e.target.value) { S.ramDay1 = e.target.value; S.ramManual = true; save(); this.update(); } };
+    $("#ry").oninput = e => { S.ramYear = num(e.target.value); S.ramManual = true; save(); this.update(); };
+    $("#eve").onclick = () => go("moon", { moonDate: ymd(addDays(parseYMD(S.ramDay1), -1)), moonTime: "" });
+    $("#csv").onclick = () => { const r = this.rows(); downloadCSV("ramadan-" + S.ramYear + ".csv", [["Day", "Date", "Suhoor", "Fajr", "Sunrise", "Zohar", "Asr", "Iftar", "Isha", "Isha ends", "Fast"]].concat(r.map(x => [x.i, ymd(x.dt), fmt(x.c.suh), fmt(x.c.fajr), fmt(x.c.rise), fmt(x.c.zohar), fmt(x.c.asr), fmt(x.c.mag), fmt(x.c.isha), fmt(x.c.iend), fmtHM(x.c.fast)]))); };
+  },
+  rows() {
+    const d1 = parseYMD(S.ramDay1), s = settingsNow(), out = [];
+    for (let i = 1; i <= 30; i++) { const dt = addDays(d1, i - 1); out.push({ i, dt, c: calcDay(dt.y, dt.m, dt.d, s) }); }
+    return out;
+  },
+  note(i) { return [20, 22, 24, 26, 28].includes(i) ? "Tonight = night " + (i + 1) + " ★" : i === 1 ? "First fast" : i === 10 ? "First third ends" : i === 29 ? "Eid depends on moon sighting" : ""; },
+  update() {
+    const rows = this.rows(), today = shipClock().date;
+    $("#rmTitle").textContent = "Ramadan " + (S.ramYear || "");
+    const td0 = ramadanDayOf(today), c0 = td0 ? rows[td0 - 1].c : null;
+    if (td0) { const left = c0.mag * 60 - shipClock().sec; $("#rmStat").innerHTML = `Day <b>${td0}</b> of 30 · ` + (left > 0 ? `Iftar in <b>${fmtHM(left / 60)}</b> at ${fmt(c0.mag)}` : `Iftar was at ${fmt(c0.mag)}`); }
+    else { const n = dayNum(parseYMD(S.ramDay1)) - dayNum(today); $("#rmStat").innerHTML = n > 0 ? `Day 1 is <b>${DAYS3[wday(parseYMD(S.ramDay1))]} ${parseYMD(S.ramDay1).d} ${MONTHS[parseYMD(S.ramDay1).m].slice(0, 3)}</b> · in <b>${n}</b> day${n === 1 ? "" : "s"}` : "This Ramadan has ended. Set next year's day 1 below."; }
+    $("#rTab").innerHTML = `<thead><tr><th>Day</th><th>Date</th><th>Suhoor</th><th>Fajr</th><th>Sunrise</th><th>Zohar</th><th>Asr</th><th>Iftar</th><th>Isha</th><th>Fast</th><th>Notes</th></tr></thead><tbody>${rows.map(r => {
+      const isT = dayNum(r.dt) === dayNum(today), odd = [20, 22, 24, 26, 28].includes(r.i);
+      return `<tr class="${isT ? "today" : odd ? "odd" : ""}" data-d="${ymd(r.dt)}"><td>${r.i}</td><td class="dm" style="text-align:center">${DAYS3[wday(r.dt)]} ${r.dt.d} ${MONTHS[r.dt.m].slice(0, 3)}</td><td>${fmt(r.c.suh)}</td><td>${fmt(r.c.fajr)}</td><td>${fmt(r.c.rise)}</td><td>${fmt(r.c.zohar)}</td><td>${fmt(r.c.asr)}</td><td><b>${fmt(r.c.mag)}</b></td><td>${fmt(r.c.isha)}</td><td>${fmtHM(r.c.fast)}</td><td class="dm">${this.note(r.i)}</td></tr>`;
+    }).join("")}</tbody>`;
+    $$("#rTab tbody tr").forEach(tr => tr.onclick = () => go("today", { viewDate: tr.dataset.d }));
+    // fasting-hours chart
+    const v = rows.map(r => r.c.fast).filter(isFinite);
+    if (!v.length) { $("#rChart").innerHTML = '<p class="dim">No data for this position.</p>'; return; }
+    const lo = Math.floor(Math.min(...v) / 10) * 10 - 10, hi = Math.ceil(Math.max(...v) / 10) * 10 + 10, W = 340, H = 140, px = i => 58 + i * (W - 68) / 29, py = m => 10 + (H - 30) * (1 - (m - lo) / (hi - lo));
+    let s = `<svg class="wide" viewBox="0 0 ${W} ${H + 8}" role="img" aria-label="Fasting length for each day of Ramadan">`;
+    for (let k = 0; k <= 3; k++) { const m = lo + (hi - lo) * k / 3; s += `<line x1="58" x2="${W - 10}" y1="${py(m)}" y2="${py(m)}" stroke="var(--line)"/><text x="54" y="${py(m) + 4}" text-anchor="end" font-size="10" fill="var(--dim)">${fmtHM(m)}</text>`; }
+    s += `<path d="${rows.map((r, i) => isFinite(r.c.fast) ? (i ? "L" : "M") + px(i).toFixed(1) + "," + py(r.c.fast).toFixed(1) : "").join("")}" fill="none" stroke="var(--brass)" stroke-width="2.4"/>`;
+    [1, 10, 20, 30].forEach(d => s += `<text x="${px(d - 1)}" y="${H + 6}" text-anchor="middle" font-size="10" fill="var(--dim)">${d}</text>`);
+    const td = ramadanDayOf(today); if (td) s += `<circle cx="${px(td - 1)}" cy="${py(rows[td - 1].c.fast)}" r="5" fill="var(--sea)" stroke="var(--bg)" stroke-width="2"/>`;
+    $("#rChart").innerHTML = s + `</svg>`;
+  }
+};
+
+/* =====================================================================
+   SCREEN: QIBLA  (workbook sheet "Qibla")
+   ===================================================================== */
+const Qibla = {
+  mount(el) {
+    el.innerHTML = `<h2>Qibla compass</h2><p class="lead">Your position from Settings plus the gyro heading tells you which way to turn to face Makkah.</p>
+    <div class="card"><div class="g2"><label class="f"><span>Gyro heading °</span><input type="number" inputmode="decimal" step="any" id="gy"></label><label class="f"><span>Gyro error ° (+E / −W)</span><input type="number" inputmode="decimal" step="any" id="ge"></label></div>
+    <p class="note" style="margin-bottom:0">Read the gyro each time you pray and enter it here. The Moon screen uses the same heading.</p></div>
+    <div class="card" id="qOut"></div>
+    <div class="card"><h3>Relative bearing strip</h3><div class="strip12" id="strip"></div><p class="note">Bow = 000°, measured clockwise.</p></div>
+    <div class="card"><h3>Bridge view, bow up</h3><div id="qSvg"></div><p class="note">The gold line points to Qibla and the red dashed line to true north. Numbers are clock positions from the bow.</p></div>`;
+    $("#gy").value = S.gy; $("#ge").value = S.ge;
+    ["gy", "ge"].forEach(k => $("#" + k).oninput = e => { S[k] = e.target.value; save(); this.update(); });
+  },
+  update() {
+    const s = settingsNow(), q = qibla(s, num(S.gy), num(S.ge)), ok = q.rel < 1 || q.rel > 359;
+    $("#qOut").innerHTML = `<div class="turn ${ok ? "ok" : ""}">${ok ? "✔ " : q.rel <= 180 ? "➜ " : "⬅ "}${turnText(q.rel)}</div><p class="sub">Qibla is ${q.clock} from the bow</p>
+    <table class="kv"><tr><th>Qibla bearing (true)</th><td>${q.bearing.toFixed(1)}°</td></tr><tr><th>Relative bearing from bow</th><td>${q.rel.toFixed(1)}°</td></tr><tr><th>True heading</th><td>${q.heading.toFixed(1)}°</td></tr><tr><th>Gyro reading with bow on Qibla</th><td class="brass">${q.gyroOnQibla.toFixed(1)}°</td></tr><tr><th>Distance to Makkah</th><td>${Math.round(q.nm).toLocaleString()} nm · ${Math.round(q.km).toLocaleString()} km</td></tr></table>`;
+    const names = { 0: "BOW", 3: "STBD", 6: "STERN", 9: "PORT" }, hit = mod(Math.round(q.rel / 30), 12);
+    $("#strip").innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="${i === hit ? "hit" : ""}"><b>${i === 0 ? 12 : i}</b>${String(i * 30).padStart(3, "0")}°<br>${names[i] || "&nbsp;"}</div>`).join("");
+    $("#qSvg").innerHTML = compassSVG([{ rel: mod(-q.heading, 360), color: "var(--coral)", dash: 1, w: 2.5, label: "N", len: 96 }, { rel: q.rel, color: "var(--brass)", w: 5, dot: 7, label: "Qibla" }]);
+  }
+};
+
+/* =====================================================================
+   SCREEN: MOON  (workbook sheet "Moon" - hilal sighting)
+   ===================================================================== */
+const VERDICT = {
+  waning: ["Before the new Moon: no new crescent yet", "D", "The Moon is a thin waning crescent, before conjunction. The new crescent is not born yet. Look again after the new Moon."],
+  waningUp: ["Waning Moon above the horizon: visible", "A", "This Moon is already past full, so the new-crescent criteria (Odeh and Yallop) do not apply to it. It is visible when above the horizon and the sky is clear."],
+  below: ["Moon is below the horizon at this time", "D", "Choose a time when the Moon is above the horizon. See moonrise and moonset below."],
+  old: ["Past the new-crescent stage: Moon clearly visible", "A", "More than 72 hours since conjunction, so it is no longer a first-sighting question."],
+  A: ["Easily visible to the naked eye", "A", ""], B: ["Visible under perfect conditions", "B", ""],
+  C: ["Optical aid needed (may be seen with the naked eye)", "C", ""], D: ["Not visible even with optical aid", "D", ""]
+};
+const YALLOP = { A: "easily visible", B: "visible under perfect conditions", C: "may need optical aid to find the crescent", D: "needs optical aid", E: "not visible with a telescope", F: "not visible, below the Danjon limit", "–": "" };
+const Moon = {
+  mount(el) {
+    el.innerHTML = `<h2>Moon and hilal sighting</h2><p class="lead">Where the Moon is, how it looks, and whether the new crescent can be seen from your position and heading.</p>
+    <div class="card"><div class="g2"><label class="f"><span>Sighting date (ship's date)</span><input type="date" id="mDate"></label><label class="f"><span>Observation time (blank = sunset)</span><input type="time" id="mTime"></label>
+    <label class="f"><span>Gyro heading °</span><input type="number" inputmode="decimal" step="any" id="gy"></label><label class="f"><span>Gyro error ° (+E / −W)</span><input type="number" inputmode="decimal" step="any" id="ge"></label></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" id="tonight">Tonight at sunset</button><button class="btn sm" id="eve"></button></div><p class="note" id="mNote" style="margin-bottom:0"></p></div>
+    <div id="mOut"></div>`;
+    $("#mDate").value = S.moonDate; $("#mTime").value = S.moonTime; $("#gy").value = S.gy; $("#ge").value = S.ge;
+    $("#mDate").oninput = e => { S.moonDate = e.target.value; save(); this.update(); };
+    $("#mTime").oninput = e => { S.moonTime = e.target.value; save(); this.update(); };
+    ["gy", "ge"].forEach(k => $("#" + k).oninput = e => { S[k] = e.target.value; save(); this.update(); });
+    $("#tonight").onclick = () => { S.moonDate = ""; S.moonTime = ""; save(); $("#mDate").value = ""; $("#mTime").value = ""; this.update(); };
+    $("#eve").onclick = () => { S.moonDate = ymd(addDays(parseYMD(S.ramDay1), -1)); S.moonTime = ""; save(); $("#mDate").value = S.moonDate; $("#mTime").value = ""; this.update(); };
+  },
+  update() {
+    const s = settingsNow(), d = S.moonDate ? parseYMD(S.moonDate) : shipClock().date, c = calcDay(d.y, d.m, d.d, s);
+    let obs = 1080, auto = true;
+    if (S.moonTime) { const a = S.moonTime.split(":").map(Number); obs = a[0] * 60 + a[1]; auto = false; } else if (isFinite(c.set)) obs = c.set;
+    const eve = addDays(parseYMD(S.ramDay1), -1);
+    $("#eve").textContent = `Ramadan eve, ${eve.d} ${MONTHS[eve.m].slice(0, 3)}`;
+    $("#mNote").textContent = `${fmtDate(d)} · sunset ${fmt(c.set)} · observing at ${fmt(obs)}${auto ? " (sunset)" : ""} · heading ${heading().toFixed(1)}° true · ${posText()} · ${tzText()}`;
+    const m = moonCalc(s, d, obs, heading()), vk = m.verdictKey, V = VERDICT[vk];
+    const ms = m.moonset, sunsetMin = c.set;
+    let moonsetTxt = "–", lag = NaN, best = NaN;
+    if (ms.state === "at") { const t = obs + ms.minAfterObs; moonsetTxt = fmt(t); lag = t - sunsetMin; if (lag > 0) best = sunsetMin + 4 / 9 * lag; }
+    else if (ms.state === "set") moonsetTxt = "before observation"; else moonsetTxt = "more than 3 h later";
+    const odehOn = m.applicable ? m.V.toFixed(2) : "n/a", yalOn = m.applicable ? m.q.toFixed(3) : "n/a";
+    const side = m.relM <= 180 ? "starboard" : "port", crescentStage = m.dlam <= 180 && m.ageh <= 72, ageTxt = crescentStage ? (m.ageh < 48 ? m.ageh.toFixed(1) + " h" : (m.ageh / 24).toFixed(1) + " d") : (m.ageTrue / 24).toFixed(1) + " d";
+    const zoneNames = [["A", "Easily visible"], ["B", "Perfect conditions"], ["C", "Optical aid"], ["D", "Not visible"]];
+    let h = `<div class="verdict ${V[1]}">${vk === "waning" ? "🌘 " : vk === "waningUp" ? "🌖 " : vk === "below" ? "🌙 " : vk === "A" ? "✅ " : vk === "B" ? "👁 " : vk === "C" ? "🔭 " : vk === "D" ? "❌ " : "🌓 "}${V[0]}<small>${m.applicable ? `Odeh V = ${odehOn} · Yallop q = ${yalOn} (category ${m.ycat}: ${YALLOP[m.ycat]}) · Moon age ≈ ${ageTxt}` : `Moon age ≈ ${ageTxt}. ${V[2]}`}<br>Moon ${m.altt.toFixed(1)}° above the horizon, bearing ${pad3(m.az)}° true, ${pad3(m.relM)}° from the bow (${side}, ${clockText(m.relM)}).</small></div>`;
+    const rs = moonRiseSet(s, d), lst = a => a.length ? a.map(fmt).join(" and ") : "none";
+    h += `<div class="card tight"><h3 style="margin-top:8px">The Moon at ${fmt(obs)}, ship's time</h3><table class="kv">
+      <tr><th>Moon is</th><td class="${m.altt > 0 ? "ok-t" : "bad-t"}">${m.altt > 0 ? "above the horizon" : "below the horizon"}</td></tr>
+      <tr><th>Altitude · bearing (true)</th><td>${m.altt.toFixed(1)}° · ${pad3(m.az)}° ${m.compass}</td></tr>
+      <tr><th>Phase · lit</th><td>${m.phase} · ${(m.illum * 100).toFixed(0)}%</td></tr><tr><th>Moon age</th><td>${ageTxt}</td></tr>
+      <tr><th>Moonrise, this ship's day</th><td>${lst(rs.rise)}</td></tr><tr><th>Moonset, this ship's day</th><td>${lst(rs.set)}</td></tr></table>
+      <p class="note">${rs.rise.length || rs.set.length ? "" : rs.upAtStart ? "The Moon stays above the horizon all day here. " : "The Moon stays below the horizon all day here. "}Times use the position, date and time zone in Settings. If they are wrong, these times will be wrong.</p></div>`;
+    if (crescentStage) h += `<div class="card"><h3>Visibility scale, Odeh criterion</h3><div class="scale">${zoneNames.map(z => `<div class="${m.zone === z[0] && m.applicable || (m.zone === z[0] && vk !== "waning") ? "on" : ""}"><b>${z[0]}</b>${z[1]}</div>`).join("")}</div><p class="note" style="margin-bottom:0">Naked eye → optical aid → not visible. The highlighted zone is where the Moon is now. These criteria are for the first new crescent only.</p></div>`;
+    h += `<div class="tiles"><div class="tile"><small>Altitude</small><b>${m.altt.toFixed(1)}°</b><i>apparent ${m.alta.toFixed(1)}°</i></div><div class="tile"><small>Azimuth (true)</small><b>${m.az.toFixed(0)}°</b><i>${m.compass}</i></div><div class="tile"><small>From your bow</small><b>${m.relM.toFixed(0)}°</b><i>${side}, ${clockText(m.relM).replace(" o'clock", "")}</i></div>
+    <div class="tile"><small>Lit</small><b>${(m.illum * 100).toFixed(0)}%</b><i>${m.phase}</i></div><div class="tile"><small>Moon age</small><b>${ageTxt.split(" ")[0]}</b><i>${ageTxt.endsWith("h") ? "hours" : "days"} since new Moon</i></div><div class="tile"><small>Elongation</small><b>${m.ARCL.toFixed(0)}°</b><i>arc of vision ${m.ARCV.toFixed(1)}°</i></div></div>`;
+    h += `<div class="card"><h3>Moon phase, as seen from your hemisphere</h3>${phaseSVG(m.illum, m.litsign)}<p class="sub">${m.phase}, ${(m.illum * 100).toFixed(1)}% lit</p></div>`;
+    h += `<div class="card"><h3>Sighting window, horizon view</h3>${windowSVG(m)}<p class="note" style="margin-bottom:0">Across: degrees left or right of the Sun's bearing. Up: altitude in degrees. The window suits crescent stages; an older Moon leaves the frame.</p></div>`;
+    h += `<div class="card"><h3>Bridge view, bow up</h3>${compassSVG([{ rel: m.relS, color: "var(--brass)", w: 3, dot: 8, fill: "var(--brass)", label: "Sun", len: 84 }, { rel: m.relM, color: "var(--sea)", w: 3, dot: 8, label: "Moon", len: 98 }])}</div>`;
+    h += `<div class="card tight"><table class="kv">
+      <tr><th>Moon altitude, geometric (topocentric)</th><td>${m.altt.toFixed(2)}°</td></tr><tr><th>Moon altitude, apparent (refraction)</th><td>${m.alta.toFixed(2)}°</td></tr>
+      <tr><th>Moon azimuth (true)</th><td>${m.az.toFixed(1)}° ${m.compass}</td></tr><tr><th>Moon bearing from bow</th><td>${m.relM.toFixed(1)}° · ${side} · ${clockText(m.relM)}</td></tr>
+      <tr><th>Moon distance</th><td>${Math.round(m.dis).toLocaleString()} km</td></tr><tr><th>Horizontal parallax</th><td>${m.HP.toFixed(3)}°</td></tr><tr><th>Moon semi-diameter</th><td>${m.SD.toFixed(2)}′</td></tr>
+      <tr><th>Sun altitude</th><td>${m.sunAlt.toFixed(2)}°</td></tr><tr><th>Sun azimuth (true)</th><td>${m.sunAz.toFixed(1)}°</td></tr><tr><th>Sun bearing from bow</th><td>${m.relS.toFixed(1)}°</td></tr>
+      <tr><th>Arc of vision ARCV (Moon alt − Sun alt)</th><td>${m.ARCV.toFixed(2)}°</td></tr><tr><th>Relative azimuth DAZ (Sun − Moon)</th><td>${m.DAZ.toFixed(2)}°</td></tr><tr><th>Elongation ARCL</th><td>${m.ARCL.toFixed(2)}°</td></tr><tr><th>Crescent width W</th><td>${m.W.toFixed(2)}′</td></tr>
+      <tr><th>Odeh V · zone</th><td>${odehOn} · ${m.applicable ? m.zone : "–"}</td></tr><tr><th>Yallop q · category</th><td>${yalOn} · ${m.applicable ? m.ycat : "–"}</td></tr>
+      <tr><th>Phase</th><td>${m.phase}</td></tr><tr><th>Illuminated fraction</th><td>${(m.illum * 100).toFixed(1)}%</td></tr>
+      <tr><th>Sunset (ship's time)</th><td>${fmt(sunsetMin)}</td></tr><tr><th>Moonset (ship's time)</th><td>${moonsetTxt}</td></tr><tr><th>Lag: moonset − sunset</th><td>${isFinite(lag) ? Math.round(lag) + " min" : "–"}</td></tr><tr><th>Best time to look (sunset + 4/9 of lag)</th><td class="brass">${isFinite(best) ? fmt(best) : "–"}</td></tr>
+      <tr><th>Moon above horizon at observation?</th><td class="${m.altt > 0 ? "ok-t" : "bad-t"}">${m.altt > 0 ? "Yes ✔" : "No ✘"}</td></tr><tr><th>Conjunction already passed?</th><td class="${m.dlam < 180 ? "ok-t" : "bad-t"}">${m.dlam < 180 ? "Yes ✔" : "No ✘ (waning)"}</td></tr></table></div>`;
+    h += `<div class="card"><h3>Evening path, every 15 minutes</h3><div class="tw" style="margin:0;border:0"><table class="tt path"><thead><tr><th>Time</th><th>Min</th><th>Moon alt</th><th>Moon az</th><th>From bow</th><th>Sun alt</th></tr></thead><tbody>${m.path.map(p => `<tr class="${p.min === 0 ? "obs" : ""} ${p.mAlt < 0 ? "below" : ""}"><td>${fmt(obs + p.min)}</td><td>${p.min > 0 ? "+" : ""}${p.min}</td><td>${p.mAlt.toFixed(1)}°</td><td>${p.mAz.toFixed(0)}°</td><td>${p.mRel.toFixed(0)}°</td><td>${p.sAlt.toFixed(1)}°</td></tr>`).join("")}</tbody></table></div><p class="note" style="margin-bottom:0">Highlighted row is the observation time. Grey: Moon below the horizon. Altitudes are topocentric (geometric).</p></div>`;
+    h += `<p class="note">Computation aid only. Lunar position: Meeus truncated series (about 0.01°). Odeh (2004) and Yallop (1997) criteria are empirical. Official sighting follows observation and your authority's announcement.</p>`;
+    $("#mOut").innerHTML = h;
+  }
+};
+const pad3 = x => String(Math.round(x) % 360).padStart(3, "0");
+function phaseSVG(k, sign) {
+  const r = 58, rx = r * Math.abs(1 - 2 * k), crescent = k < 0.5;
+  const lit = k < 0.01 ? "" : k > 0.99 ? `<circle r="${r}" fill="#f1e6c4"/>` : `<path d="M0,${-r}A${r},${r} 0 0 1 0,${r}A${rx.toFixed(1)},${r} 0 0 ${crescent ? 0 : 1} 0,${-r}Z" fill="#f1e6c4"/>`;
+  return `<svg class="fig" viewBox="-80 -74 160 148" role="img" aria-label="Moon phase, ${(k * 100).toFixed(0)} percent lit"><defs><radialGradient id="mg" cx=".4" cy=".35"><stop offset="0" stop-color="#3a3835"/><stop offset="1" stop-color="#0d0d0d"/></radialGradient></defs>
+  <circle r="${r}" fill="url(#mg)" stroke="var(--line)" stroke-width="1.5"/><g transform="scale(${sign < 0 ? -1 : 1},1)">${lit}</g><circle r="${r}" fill="none" stroke="var(--dim)" stroke-opacity=".5"/></svg>`;
+}
+function windowSVG(m) {
+  const X = -60, X1 = 60, Y0 = -10, Y1 = 80, W = 360, H = 190, px = v => 8 + (v - X) / (X1 - X) * (W - 16), py = v => 6 + (Y1 - v) / (Y1 - Y0) * (H - 24);
+  const ref = m.sunAz, rel = a => mod(a - ref + 180, 360) - 180;
+  let s = `<svg class="wide" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sun and Moon positions above the horizon"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--twi)"/><stop offset="1" stop-color="var(--day)" stop-opacity=".7"/></linearGradient></defs>`;
+  s += `<rect x="8" y="6" width="${W - 16}" height="${py(0) - 6}" fill="url(#sk)" rx="6"/><rect x="8" y="${py(0)}" width="${W - 16}" height="${py(Y0) - py(0)}" fill="var(--night)" opacity=".85"/>`;
+  for (const v of [20, 40, 60]) s += `<line x1="8" x2="${W - 8}" y1="${py(v)}" y2="${py(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="12" y="${py(v) - 3}" font-size="9.5" fill="var(--dim)">${v}°</text>`;
+  s += `<line x1="8" x2="${W - 8}" y1="${py(0)}" y2="${py(0)}" stroke="var(--dim)" stroke-width="1.5"/><text x="12" y="${py(0) + 12}" font-size="9.5" fill="var(--dim)">horizon</text>`;
+  s += `<text x="${px(-50)}" y="${H - 4}" font-size="9.5" fill="var(--dim)" text-anchor="middle">−50°</text><text x="${px(0)}" y="${H - 4}" font-size="9.5" fill="var(--dim)" text-anchor="middle">Sun's bearing</text><text x="${px(50)}" y="${H - 4}" font-size="9.5" fill="var(--dim)" text-anchor="middle">+50°</text>`;
+  const clip = (v, a, b) => Math.min(b, Math.max(a, v));
+  const pathOf = (key, az) => m.path.map((p, i) => (i ? "L" : "M") + px(clip(rel(p[az]), X, X1)).toFixed(1) + "," + py(clip(p[key], Y0, Y1)).toFixed(1)).join("");
+  s += `<path d="${pathOf("sAlt", "sAz")}" fill="none" stroke="var(--brass)" stroke-width="1.6" stroke-dasharray="4 3"/><path d="${pathOf("mAlt", "mAz")}" fill="none" stroke="var(--sea)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  const mx = rel(m.az), inM = mx > X && mx < X1 && m.altt > Y0 && m.altt < Y1;
+  s += `<circle cx="${px(0)}" cy="${py(clip(m.sunAlt, Y0, Y1))}" r="8" fill="var(--brass)" stroke="var(--bg)" stroke-width="2"/><text x="${px(0) + 12}" y="${py(clip(m.sunAlt, Y0, Y1)) + 4}" font-size="11" font-weight="600" fill="var(--tx)">Sun</text>`;
+  if (inM) s += `<circle cx="${px(mx)}" cy="${py(m.altt)}" r="6.5" fill="#f1e6c4" stroke="var(--sea)" stroke-width="2.2"/><text x="${px(mx) + 11}" y="${py(m.altt) + 4}" font-size="11" font-weight="600" fill="var(--tx)">Moon</text>`;
+  else s += `<text x="${W / 2}" y="22" text-anchor="middle" font-size="11" fill="var(--coral)">Moon is outside this window (${m.altt.toFixed(0)}° altitude, ${mx.toFixed(0)}° from the Sun)</text>`;
+  return s + `</svg>`;
+}
+
+/* ---------- Credits ---------- */
+const APP_VERSION = "1.0.0";
+const CREDITS = {
+  name: "Capt. Ahad",
+  role: "Designed and built by",
+  handle: "@abdulatsea",
+  link: "https://www.instagram.com/abdulatsea/",
+  label: "Connect on Instagram"
+};
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const creditsHTML = () => {
+  const ini = CREDITS.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "M";
+  return `<div class="card credit credit-card">
+    <div class="av" aria-hidden="true">${esc(ini)}</div>
+    <div class="who"><small>${esc(CREDITS.role)}</small><b>${esc(CREDITS.name)}</b><small>${esc(CREDITS.handle)}</small></div>
+    <a class="btn pri" href="${esc(CREDITS.link)}" target="_blank" rel="noopener noreferrer">${esc(CREDITS.label)}<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+    <p class="note fine">Mahtab · Seafarer's prayer times · version ${APP_VERSION}. Times are a calculation aid; official authorities take precedence.</p></div>`;
+};
+const DISCLAIMER = "Mahtab is a calculation aid. Prayer, fasting, Qibla and moon times are computed from the position and settings you enter and can differ by a minute or more from official timetables. Your local religious authority takes precedence over this app. Do not use it for navigation or safety decisions.";
+const NA_TEXT = "n/a means the Sun does not reach the Fajr or Isha angle on that date at this latitude, or does not set. Follow your local authority's high-latitude rule for those days.";
+
+/* ---------- position validation (a blank or impossible position is never accepted) ---------- */
+const POSKEYS = ["latD", "latM", "latH", "lonD", "lonM", "lonH", "tz"];
+const pick = (o, ks) => { const r = {}; ks.forEach(k => r[k] = o[k]); return r; };
+function posErrors(o) {
+  const v = k => (o[k] === "" || o[k] == null) ? NaN : Number(o[k]), m0 = k => (o[k] === "" || o[k] == null) ? 0 : Number(o[k]);
+  const ld = v("latD"), lm = m0("latM"), od = v("lonD"), om = m0("lonM"), tz = v("tz"), e = [];
+  if (!isFinite(ld) || ld < 0 || ld + (isFinite(lm) ? lm : 0) / 60 > 90) e.push("Enter a latitude from 0° to 90°, and choose N or S.");
+  if (!isFinite(lm) || lm < 0 || lm >= 60) e.push("Latitude minutes must be from 0 to 59.9.");
+  if (!isFinite(od) || od < 0 || od + (isFinite(om) ? om : 0) / 60 > 180) e.push("Enter a longitude from 0° to 180°, and choose E or W.");
+  if (!isFinite(om) || om < 0 || om >= 60) e.push("Longitude minutes must be from 0 to 59.9.");
+  if (!isFinite(tz) || tz < -12 || tz > 14) e.push("Time zone must be a number from −12 to +14 (for example +2, −5 or 5.5).");
+  return e;
+}
+const posSrc = () => (posErrors(S).length && S.good) ? S.good : S;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2600); }
+const errsHTML = list => list.length ? `<ul class="errs" role="alert">${list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+
+/* ---------- GPS and phone time zone, with plain reasons when they fail ---------- */
+function gpsFix(onOk, onFail) {
+  const why = c => c === 1 ? "Location permission was refused. Allow location for this app in the phone's settings, or type your position."
+    : c === 3 ? "GPS took too long. Try again with a clear view of the sky, or type your position."
+    : c === 2 ? "The phone could not find a position. Switch location on and go where the sky is visible, or type your position."
+    : "GPS is not available on this device. Type your position instead.";
+  const Cap = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Geolocation;
+  const ok = (la, lo) => onOk(la, lo);
+  if (Cap) {
+    Cap.requestPermissions().then(() => Cap.getCurrentPosition({ enableHighAccuracy: true, timeout: 20000 }))
+      .then(p => ok(p.coords.latitude, p.coords.longitude))
+      .catch(e => onFail(why(/denied|permission/i.test(String(e && e.message)) ? 1 : /timeout/i.test(String(e && e.message)) ? 3 : 2)));
+    return;
+  }
+  if (!navigator.geolocation) { onFail(why(0)); return; }
+  navigator.geolocation.getCurrentPosition(p => ok(p.coords.latitude, p.coords.longitude), e => onFail(why(e && e.code)), { enableHighAccuracy: true, timeout: 20000 });
+}
+const posToDec = o => { const f = (d, m) => { const D = Number(d), M = (m === "" || m == null) ? 0 : Number(m); if (d === "" || d == null || !isFinite(D) || !isFinite(M)) return ""; return +((D + M / 60).toFixed(5)); }; return { lat: f(o.latD, o.latM), lon: f(o.lonD, o.lonM), latH: o.latH, lonH: o.lonH }; };
+const parseDec = (la, lo, lh, oh) => { la = parseFloat(la); lo = parseFloat(lo); if (!isFinite(la) || !isFinite(lo) || la < 0 || lo < 0 || la > 90 || lo > 180) return null; return coordsToFields(la * (lh === "S" ? -1 : 1), lo * (oh === "W" ? -1 : 1)); };
+const DEC_ERR = "Enter latitude as decimal degrees from 0 to 90 and choose N or S. Enter longitude from 0 to 180 and choose E or W. Example: 5.4840 N and 0.1594 W.";
+const posFmtHTML = (p, f) => `<div class="row seg" role="group" aria-label="Position format"><button type="button" class="btn sm ${f !== "dec" ? "pri" : ""}" id="${p}fmtDM">Degrees and minutes</button><button type="button" class="btn sm ${f === "dec" ? "pri" : ""}" id="${p}fmtDec">Decimal degrees</button></div>`;
+const coordsToFields = (la, lo) => { const al = Math.abs(la), ol = Math.abs(lo); return { latD: Math.floor(al), latM: +((al % 1) * 60).toFixed(3), latH: la < 0 ? "S" : "N", lonD: Math.floor(ol), lonM: +((ol % 1) * 60).toFixed(3), lonH: lo < 0 ? "W" : "E" }; };
+/* Time zone from the ship's longitude (nautical zones, 15 degrees each). Not from the phone, which may be set wrong. */
+const zoneFromPos = o => { const d = Number(o.lonD), m = (o.lonM === "" || o.lonM == null) ? 0 : Number(o.lonM); if (o.lonD === "" || !isFinite(d) || !isFinite(m)) return NaN; const lon = (d + m / 60) * (o.lonH === "W" ? -1 : 1); return Math.max(-12, Math.min(12, Math.round(lon / 15))); };
+const zoneNote = z => "Set to " + tzLabel(z) + " from the ship's longitude (15° per hour). If the ship's clock is set differently, type that zone above.";
+const tzLabel = z => "UTC" + (z >= 0 ? "+" : "−") + Math.abs(z);
+const setMsg = (el, text, kind) => { el.textContent = text; el.className = "msg " + (kind || ""); };
+
+/* ---------- Hijri / Ramadan helper (tabular civil calendar: a suggestion, +/- 1-2 days) ---------- */
+const ISL_EPOCH = 1948439.5;
+const islToJD = (y, m, d) => d + Math.ceil(29.5 * (m - 1)) + (y - 1) * 354 + Math.floor((3 + 11 * y) / 30) + ISL_EPOCH - 1;
+const jdToIsl = jd => { jd = Math.floor(jd) + 0.5; const y = Math.floor((30 * (jd - ISL_EPOCH) + 10646) / 10631); const m = Math.min(12, Math.ceil((jd - (29 + islToJD(y, 1, 1))) / 29.5) + 1); return { y, m, d: jd - islToJD(y, m, 1) + 1 }; };
+const jdOfDate = o => Date.UTC(o.y, o.m, o.d) / 864e5 + 2440587.5;
+function ramadanSuggest(today) {
+  const t = jdOfDate(today); let y = jdToIsl(t).y, jd = islToJD(y, 9, 1);
+  if (t > jd + 29) { y++; jd = islToJD(y, 9, 1); }
+  const dt = new Date((jd - 2440587.5) * 864e5);
+  return { year: y, date: { y: dt.getUTCFullYear(), m: dt.getUTCMonth(), d: dt.getUTCDate() } };
+}
+function autoRamadan() {      // keep day 1 and the Hijri year current without the user touching them
+  if (S.ramManual) return;
+  const today = shipClock().date, d1 = S.ramDay1 ? parseYMD(S.ramDay1) : null;
+  if (!d1 || dayNum(today) > dayNum(d1) + 31) { const g = ramadanSuggest(today); S.ramDay1 = ymd(g.date); S.ramYear = g.year; save(); }
+}
+function markNA(sel, noteId) {
+  let any = false;
+  $$(sel + " td").forEach(td => { if (td.textContent.trim() === "n/a") { td.classList.add("na"); any = true; } });
+  const n = $("#" + noteId); if (n) { n.hidden = !any; n.textContent = NA_TEXT; }
+}
+const naWarnHTML = c => [c.suh, c.fajr, c.rise, c.asr, c.set, c.mag, c.isha, c.iend].some(x => !isFinite(x))
+  ? `<div class="warnbox" role="status"><b>Some times cannot be calculated here today.</b> At this latitude and date the Sun does not reach the Fajr or Isha angle, or does not set. They show as n/a. Follow your local authority's high-latitude rule.</div>` : "";
+
+/* =====================================================================
+   FIRST-LAUNCH SETUP: position and time zone are required before any times show
+   ===================================================================== */
+const Onboard = {
+  show() {
+    const el = $("#onb"), O = this.O = Object.assign(pick(S, POSKEYS), { meth: S.meth, madh: S.madh });
+    this.touched = false;
+    el.hidden = false; document.body.classList.add("onb-open"); el.scrollTop = 0;
+    const fld = (k, label, step = "any") => `<label class="f"><span>${label}</span><input id="o_${k}" type="number" inputmode="decimal" step="${step}" autocomplete="off"></label>`;
+    const sel = (k, label, opts) => `<label class="f"><span>${label}</span><select id="o_${k}">${opts.map(o => `<option>${o}</option>`).join("")}</select></label>`;
+    el.innerHTML = `<div class="onb-in">
+      <div class="onb-hero"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 20.2A9.5 9.5 0 0 1 11.6 6.3a9.5 9.5 0 1 0 12.1 12.4 9.4 9.4 0 0 1-2.2 1.5z" fill="currentColor" fill-opacity=".18"/><path d="M23 5l1.1 2.6 2.6 1.1-2.6 1.1L23 12.4l-1.1-2.6-2.6-1.1 2.6-1.1z" fill="currentColor"/></svg>
+      <h1>Welcome to Mahtab</h1><p class="lead">Prayer times, Qibla and moon sighting that work offline, made for ships. Tell Mahtab where the ship is and which time zone the ship's clock uses.</p></div>
+      <div class="card"><h3>1. Position of the ship</h3>${posFmtHTML("o_", S.posFmt)}<div class="g3" id="o_dm" style="margin-top:10px">${fld("latD", "Latitude °")}${fld("latM", "Latitude ′")}${sel("latH", "N / S", ["N", "S"])}${fld("lonD", "Longitude °")}${fld("lonM", "Longitude ′")}${sel("lonH", "E / W", ["E", "W"])}</div><div class="g2" id="o_dec" style="margin-top:10px" hidden>${fld("latDec", "Latitude ° (decimal)")}${sel("latHd", "N / S", ["N", "S"])}${fld("lonDec", "Longitude ° (decimal)")}${sel("lonHd", "E / W", ["E", "W"])}</div>
+      <div class="row" style="margin-top:12px"><button class="btn pri" id="o_gps" type="button">Use device GPS</button></div><p class="msg" id="o_gpsMsg">Or type the position from your chart or GPS. Update it as the ship moves.</p></div>
+      <div class="card"><h3>2. Ship's time zone</h3>${fld("tz", "Hours from UTC (for example +2, −5, 5.5)")}
+      <div class="row" style="margin-top:12px"><button class="btn pri" id="o_tzBtn" type="button">Set from position</button></div><p class="msg" id="o_tzMsg">The time zone is worked out from the longitude above, so the phone\'s own setting is not used. Change it if the ship\'s clock differs.</p></div>
+      <div class="card"><h3>3. Method and school</h3><div class="g2"><div style="grid-column:1/-1">${sel("meth", "Calculation method", Object.keys(METHODS))}</div>${sel("madh", "School of thought", Object.keys(MADHABS))}</div><p class="msg">Not sure? Use the method your local authority or ship's imam follows. You can change this later in Settings.</p></div>
+      <div class="card disclaimer"><label class="agree"><input type="checkbox" id="o_agree"><span>I understand that Mahtab is a calculation aid, and that my local religious authority takes precedence over it.</span></label></div>
+      <div id="o_errs"></div>
+      <div class="row" style="margin:14px 0 26px"><button class="btn pri grow" id="o_go" type="button" style="min-height:50px;font-size:16px">Start using Mahtab</button></div>
+      <p class="note" style="text-align:center">Everything stays on this phone. No account, no ads, no tracking.</p></div>`;
+    for (const k of [...POSKEYS, "meth", "madh"]) { const e = $("#o_" + k); e.value = O[k] == null ? "" : O[k]; e.oninput = () => { O[k] = e.value; this.touched = true; this.check(false); }; }
+    const showFmt = f => { S.posFmt = f; save(); $("#o_dm").hidden = f === "dec"; $("#o_dec").hidden = f !== "dec"; $("#o_fmtDM").classList.toggle("pri", f !== "dec"); $("#o_fmtDec").classList.toggle("pri", f === "dec"); };
+    const dmToDec = () => { const p = posToDec(O); $("#o_latDec").value = p.lat; $("#o_lonDec").value = p.lon; $("#o_latHd").value = p.latH; $("#o_lonHd").value = p.lonH; };
+    const decToDm = () => { const r = parseDec($("#o_latDec").value, $("#o_lonDec").value, $("#o_latHd").value, $("#o_lonHd").value); if (r) { Object.assign(O, r); for (const k of ["latD", "latM", "latH", "lonD", "lonM", "lonH"]) $("#o_" + k).value = O[k]; } else { for (const k of ["latD", "latM", "lonD", "lonM"]) O[k] = ""; } this.touched = true; this.check(false); };
+    $("#o_fmtDM").onclick = () => showFmt("dm"); $("#o_fmtDec").onclick = () => { dmToDec(); showFmt("dec"); };
+    ["latDec", "lonDec", "latHd", "lonHd"].forEach(k => $("#o_" + k).oninput = decToDm);
+    for (const k of ["latD", "latM", "latH", "lonD", "lonM", "lonH"]) $("#o_" + k).addEventListener("input", dmToDec);
+    this.dmToDec = dmToDec; showFmt(S.posFmt === "dec" ? "dec" : "dm"); dmToDec();
+    $("#o_agree").onchange = () => this.check(false);
+    $("#o_gps").onclick = () => { setMsg($("#o_gpsMsg"), "Waiting for GPS…"); gpsFix((la, lo) => { Object.assign(O, coordsToFields(la, lo)); for (const k of ["latD", "latM", "latH", "lonD", "lonM", "lonH"]) $("#o_" + k).value = O[k]; O.tz = zoneFromPos(O); $("#o_tz").value = O.tz; this.dmToDec(); setMsg($("#o_gpsMsg"), "Position and time zone set from GPS. Change the zone if the ship's clock differs.", "ok"); this.check(false); }, m => setMsg($("#o_gpsMsg"), m, "bad")); };
+    $("#o_tzBtn").onclick = () => { const z = zoneFromPos(O); if (!isFinite(z)) { setMsg($("#o_tzMsg"), "Enter the longitude first, then tap again.", "bad"); return; } O.tz = z; $("#o_tz").value = z; this.touched = true; setMsg($("#o_tzMsg"), zoneNote(z), "ok"); this.check(false); };
+    $("#o_go").onclick = () => this.check(true);
+  },
+  check(commit) {
+    const O = this.O, errs = posErrors(O), agreed = $("#o_agree").checked, list = errs.slice();
+    if (!agreed && (commit || this.touched)) list.push("Please tick the box to confirm you understand the disclaimer.");
+    $("#o_errs").innerHTML = (commit || this.touched) ? errsHTML(list) : "";
+    if (!commit || errs.length || !agreed) { if (commit) $("#o_errs").scrollIntoView({ block: "center" }); return; }
+    const n = k => O[k] === "" ? 0 : Number(O[k]);
+    Object.assign(S, { latD: n("latD"), latM: n("latM"), latH: O.latH, lonD: n("lonD"), lonM: n("lonM"), lonH: O.lonH, tz: n("tz"), meth: O.meth, madh: O.madh, setupDone: true, agreed: true });
+    S.good = pick(S, POSKEYS); save();
+    $("#onb").hidden = true; document.body.classList.remove("onb-open");
+    go("today"); route();
+  }
+};
+
+/* =====================================================================
+   SCREEN: SETTINGS
+   ===================================================================== */
+const BACKUP_KEYS = [...POSKEYS, "meth", "madh", "offD", "offM", "suh", "cF", "cI", "cM", "ramDay1", "ramYear", "ramManual", "theme"];
+const Settings = {
+  mount(el) {
+    const fld = (k, label, type = "number", extra = "") => `<label class="f"><span>${label}</span><input id="s_${k}" type="${type}" ${type === "number" ? 'inputmode="decimal" step="any"' : ""} ${extra}></label>`;
+    const sel = (k, label, opts) => `<label class="f"><span>${label}</span><select id="s_${k}">${opts.map(o => `<option>${o}</option>`).join("")}</select></label>`;
+    el.innerHTML = `<h2>Position and settings</h2><p class="lead">Everything on the other screens follows these. Update the position and time zone as the ship moves.</p>
+    <div class="card"><h3>Position</h3>${posFmtHTML("s_", S.posFmt)}<div class="g3" id="s_dm" style="margin-top:10px">${fld("latD", "Latitude °")}${fld("latM", "Latitude ′")}${sel("latH", "N / S", ["N", "S"])}${fld("lonD", "Longitude °")}${fld("lonM", "Longitude ′")}${sel("lonH", "E / W", ["E", "W"])}</div><div class="g2" id="s_dec" style="margin-top:10px" hidden>${fld("latDec", "Latitude ° (decimal)")}${sel("latHd", "N / S", ["N", "S"])}${fld("lonDec", "Longitude ° (decimal)")}${sel("lonHd", "E / W", ["E", "W"])}</div>
+    <div id="posErr"></div><div class="row" style="margin-top:12px"><button class="btn pri" id="gps">Use device GPS</button></div><p class="msg" id="gpsMsg">Needs location permission and a clear sky view. If it fails, the reason is shown here, and typed values always work offline.</p></div>
+    <div class="card"><h3>Ship's time</h3><div class="g2">${fld("tz", "Time zone (hours from UTC)")}${fld("timeOv", "Ship's time now (blank = phone clock)", "time")}${fld("dateOv", "Ship's date (blank = phone date)", "date")}</div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="tzPhone">Set from position</button></div><p class="msg" id="tzMsg">The time zone is how many hours the ship\'s clock is ahead (+) or behind (−) UTC. "Set from position" works it out from the longitude, not from the phone. Change it when the ship crosses a zone.</p></div>
+    <div class="card"><h3>Ship's heading</h3><div class="g2">${fld("gy", "Gyro heading °")}${fld("ge", "Gyro error ° (+E / −W)")}</div><p class="msg">Used by Qibla and Moon to show directions from the bow. The same values appear on those screens, and a change in either place updates the other.</p></div>
+    <div class="card"><h3>Method and school</h3><div class="g2"><div style="grid-column:1/3">${sel("meth", "Calculation method", Object.keys(METHODS))}</div>${sel("madh", "School of thought", Object.keys(MADHABS))}</div></div>
+    <div class="card"><h3>Safety margins and custom method</h3><div class="g3">${fld("offD", "Zohar: minutes after noon")}${fld("offM", "Maghrib: minutes after sunset")}${fld("suh", "Suhoor: minutes before Fajr")}${fld("cF", "Custom Fajr angle °")}${fld("cI", "Custom Isha angle °")}${fld("cM", "Custom Isha minutes after Maghrib")}</div>
+    <div class="note" style="margin-bottom:0"><p><b>Zohar after noon:</b> Zohar starts this many minutes after the Sun's highest point, to be sure noon has passed.</p><p><b>Maghrib after sunset:</b> Maghrib and Iftar start this many minutes after sunset, to be sure the Sun has fully set.</p><p><b>Suhoor before Fajr:</b> stop eating this many minutes before Fajr, as a safe margin.</p><p>Set all three to 0 for the exact astronomical times. Your authority may publish its own values. The custom angles apply only when the method is "Custom (edit here)".</p></div></div>
+    <div class="card tight"><h3 style="margin-top:8px">Settings in use</h3><table class="kv" id="inUse"></table></div>
+    <details class="card"><summary>Notes and assumptions</summary><div class="note" style="margin-top:10px">
+      <p>Solar position: NOAA equations at local noon of each day. Accuracy is about ±1 minute, and times are rounded to the nearest minute. This is a calculation aid, not an official ruling.</p>
+      <p>Fajr and Isha angles follow each academy's published convention. Choose "Custom" to set your own.</p>
+      <p>Asr: shadow equals 1× the object (Shafi'i, Hanbali, Maliki, Salafi) or 2× (Hanafi). Zohar ends when Asr starts, Asr ends at sunset, Maghrib ends when Isha starts.</p>
+      <p>Isha ends is the end of the preferred time (a fraction of the night from sunset to Fajr: 1/3 or 1/2 depending on school). Isha stays permissible until Fajr in every school.</p>
+      <p>The time zone is the ship's zone time (a fixed offset). At sea, use the ship's clock zone and update the position as you go.</p>
+      <p>High latitudes: where twilight never ends, the time shows "n/a". Use your authority's rule.</p></div></details>
+    <div class="card"><h3>Backup and restore</h3><p class="note" style="margin-top:0">Copy your settings to keep a backup, or move them to another phone.</p><div class="row"><button class="btn sm" id="bkExport">Back up settings</button><button class="btn sm" id="bkImport">Restore from backup</button></div>
+    <div id="bkArea" hidden><textarea id="bkBox" rows="6" spellcheck="false" aria-label="Backup text"></textarea><div class="row" style="margin-top:8px"><button class="btn sm pri" id="bkCopy">Copy</button><button class="btn sm" id="bkSave">Save as file</button><button class="btn sm pri" id="bkRestore" hidden>Restore</button></div></div><p class="msg" id="bkMsg"></p></div>
+    <div class="row" style="margin:6px 0 12px"><button class="btn" id="aboutBtn">About, privacy and feedback</button><button class="btn" id="reset">Reset and set up again</button></div>
+    ${S.dev ? `<div class="card"><h3>Developer options</h3><p class="note" style="margin-top:0">Runs the engine on the original workbook's saved results (workbook default position, Umm al-Qura, Salafi).</p><div class="row"><button class="btn sm" id="selftest">Run engine check</button><button class="btn sm" id="devOff">Hide developer options</button></div><div id="stOut" class="note"></div></div>` : ""}
+    ${creditsHTML()}`;
+    for (const k of [...POSKEYS, "meth", "madh", "offD", "offM", "suh", "cF", "cI", "cM", "timeOv", "dateOv", "gy", "ge"]) {
+      const e = $("#s_" + k); e.value = S[k];
+      e.oninput = () => {
+        if (POSKEYS.includes(k)) { const er = posErrors(Object.assign({}, S, { [k]: e.value })); $("#posErr").innerHTML = errsHTML(er); if (er.length) return; }
+        S[k] = e.value; if (k === "dateOv") S.viewDate = "";
+        if (POSKEYS.includes(k)) S.good = pick(S, POSKEYS);
+        save(); refresh(); this.inUse();
+      };
+    }
+    const showFmtS = f => { S.posFmt = f; save(); $("#s_dm").hidden = f === "dec"; $("#s_dec").hidden = f !== "dec"; $("#s_fmtDM").classList.toggle("pri", f !== "dec"); $("#s_fmtDec").classList.toggle("pri", f === "dec"); };
+    $("#s_fmtDM").onclick = () => showFmtS("dm"); $("#s_fmtDec").onclick = () => { this.fillDec(); showFmtS("dec"); };
+    const onDec = () => { const r = parseDec($("#s_latDec").value, $("#s_lonDec").value, $("#s_latHd").value, $("#s_lonHd").value); if (!r) { $("#posErr").innerHTML = errsHTML([DEC_ERR]); return; } Object.assign(S, r); S.good = pick(S, POSKEYS); $("#posErr").innerHTML = ""; save(); for (const k of ["latD", "latM", "latH", "lonD", "lonM", "lonH"]) $("#s_" + k).value = S[k]; refresh(); this.inUse(); };
+    ["latDec", "lonDec", "latHd", "lonHd"].forEach(k => $("#s_" + k).oninput = onDec);
+    for (const k of ["latD", "latM", "latH", "lonD", "lonM", "lonH"]) $("#s_" + k).addEventListener("input", () => this.fillDec());
+    this.fillDec(); showFmtS(S.posFmt === "dec" ? "dec" : "dm");
+    $("#gps").onclick = () => {
+      const msg = $("#gpsMsg"); setMsg(msg, "Waiting for GPS…");
+      gpsFix((la, lo) => { Object.assign(S, coordsToFields(la, lo)); S.tz = zoneFromPos(S); S.good = pick(S, POSKEYS); save(); this.fill(); $("#posErr").innerHTML = ""; refresh(); this.inUse(); setMsg(msg, "Position and time zone updated from GPS. Change the zone if the ship's clock differs.", "ok"); }, m => setMsg(msg, m, "bad"));
+    };
+    $("#tzPhone").onclick = () => { const z = zoneFromPos(S); if (!isFinite(z)) { setMsg($("#tzMsg"), "Enter a valid longitude first.", "bad"); return; } S.tz = z; S.good = pick(S, POSKEYS); save(); this.fill(); refresh(); this.inUse(); setMsg($("#tzMsg"), zoneNote(z), "ok"); };
+    $("#aboutBtn").onclick = () => go("about");
+    $("#reset").onclick = () => { if (confirm("Reset all settings and run the first-time setup again? Your position will be cleared.")) { const th = S.theme; S = Object.assign({}, DEFAULTS, { theme: th }); save(); route(); } };
+    // backup / restore through plain text, so it works in any WebView without extra plugins
+    const area = $("#bkArea"), box = $("#bkBox");
+    $("#bkExport").onclick = () => { box.value = JSON.stringify({ app: "mahtab", v: 1, settings: pick(S, BACKUP_KEYS) }); area.hidden = false; $("#bkCopy").hidden = false; $("#bkSave").hidden = false; $("#bkRestore").hidden = true; box.readOnly = true; setMsg($("#bkMsg"), "Copy this text and keep it somewhere safe.", ""); };
+    $("#bkImport").onclick = () => { box.value = ""; area.hidden = false; $("#bkCopy").hidden = true; $("#bkSave").hidden = true; $("#bkRestore").hidden = false; box.readOnly = false; box.focus(); setMsg($("#bkMsg"), "Paste your backup text, then tap Restore.", ""); };
+    $("#bkCopy").onclick = () => { box.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(() => setMsg($("#bkMsg"), "Copied.", "ok"), () => setMsg($("#bkMsg"), ok ? "Copied." : "Select the text and copy it by hand.", ok ? "ok" : "bad")); else setMsg($("#bkMsg"), ok ? "Copied." : "Select the text and copy it by hand.", ok ? "ok" : "bad"); };
+    $("#bkSave").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([box.value], { type: "application/json" })); a.download = "mahtab-settings.json"; document.body.appendChild(a); a.click(); a.remove(); };
+    $("#bkRestore").onclick = () => {
+      let d; try { d = JSON.parse(box.value); } catch (e) { setMsg($("#bkMsg"), "That is not a valid backup. Paste the whole text.", "bad"); return; }
+      if (!d || d.app !== "mahtab" || !d.settings || typeof d.settings !== "object") { setMsg($("#bkMsg"), "That text is not a Mahtab backup.", "bad"); return; }
+      const m = Object.assign({}, S); for (const k of BACKUP_KEYS) if (k in d.settings) m[k] = d.settings[k];
+      const er = posErrors(m); if (er.length) { setMsg($("#bkMsg"), "The backup has an invalid position or time zone: " + er[0], "bad"); return; }
+      if (!(m.meth in METHODS) || !(m.madh in MADHABS) || ["offD", "offM", "suh", "cF", "cI", "cM"].some(k => !isFinite(Number(m[k])))) { setMsg($("#bkMsg"), "The backup has invalid method or margin values.", "bad"); return; }
+      Object.assign(S, m); S.good = pick(S, POSKEYS); S.setupDone = true; save(); this.mount($("#view")); refresh(); applyTheme(); setMsg($("#bkMsg"), "Settings restored.", "ok");
+    };
+    if (S.dev) { $("#selftest").onclick = () => $("#stOut").innerHTML = runSelfTest(); $("#devOff").onclick = () => { S.dev = false; save(); this.mount(el); }; }
+    this.inUse();
+  },
+  fill() { for (const k of POSKEYS) $("#s_" + k).value = S[k]; this.fillDec(); },
+  fillDec() { const p = posToDec(S); $("#s_latDec").value = p.lat; $("#s_lonDec").value = p.lon; $("#s_latHd").value = p.latH; $("#s_lonHd").value = p.lonH; },
+  inUse() {
+    const s = settingsNow(), p = posOf(s), m = methodOf(s), a = MADHABS[s.madh];
+    $("#inUse").innerHTML = [["Latitude (decimal)", p.lat.toFixed(4) + "°"], ["Longitude (decimal)", p.lon.toFixed(4) + "°"], ["Method", s.meth], ["School", s.madh], ["Fajr angle", m[0] + "°"], ["Isha angle", m[1] + "°"], ["Isha minutes after sunset", m[2] + (m[2] ? "" : " (0 = use angle)")], ["Asr shadow factor", a[0] + "×"], ["Isha preferred time ends at", (a[1] === 0.5 ? "1/2" : "1/3") + " of the night"]].map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("");
+  },
+  update() { this.inUse(); }
+};
+
+/* =====================================================================
+   SCREENS: ABOUT and PRIVACY
+   ===================================================================== */
+const PRIVACY_HTML = "<h3>Mahtab privacy policy</h3>\n<p><i>Effective 9 November 2026</i></p>\n<p><b>In short:</b> Mahtab does not collect, send or share any personal data. It works fully offline.</p>\n<h3>What the app stores</h3>\n<p>The position, time zone, calculation method and other settings you enter are saved on your phone only, so the app remembers them next time. They are never uploaded. If you uninstall the app or clear its data, they are deleted.</p>\n<h3>Location</h3>\n<p>If you tap \"Use device GPS\", the app asks Android for your location once, fills in the position fields, and does not store a location history. The position is used only on your phone to calculate prayer times, Qibla and moon visibility. You can decline the permission and type your position instead.</p>\n<h3>What the app does not do</h3>\n<p>No account or sign-in. No advertising. No analytics or tracking. No third-party services receive data from the app. No data is sold or shared.</p>\n<h3>Links</h3>\n<p>The \"Connect on Instagram\" and feedback buttons open the developer's Instagram page in your browser. That site has its own privacy policy.</p>\n<h3>Children</h3>\n<p>The app collects no personal data from anyone, including children.</p>\n<h3>Changes</h3>\n<p>If this policy changes, the new version will appear here with a new date.</p>\n<h3>Contact</h3>\n<p>Capt. Ahad, Instagram <a href=\"https://www.instagram.com/abdulatsea/\" target=\"_blank\" rel=\"noopener noreferrer\">@abdulatsea</a>.</p>\n";
+const About = {
+  mount(el) {
+    el.innerHTML = `<button class="btn sm" id="back" style="margin:12px 0 0">‹ Back</button>
+    <h2>About Mahtab</h2><p class="lead">Prayer times, Qibla and moon sighting for seafarers and ships. Works fully offline.</p>
+    <div class="card disclaimer" id="disclaimer"><h3>Important</h3><p style="margin:0">${esc(DISCLAIMER)}</p></div>
+    <div class="card"><h3>Accuracy</h3><p class="note" style="margin:0">Solar position uses NOAA equations and is accurate to about ±1 minute. The Moon uses the Meeus lunar series. The Odeh and Yallop visibility criteria are empirical rules drawn from past sightings. They are not rulings, and the final decision is always by actual observation and your authority's announcement.</p></div>
+    ${creditsHTML()}
+    <div class="card"><h3>Feedback</h3><p class="note" style="margin-top:0">Found a problem, or a time that looks wrong? Send a message with your position, date and the time you expected.</p><a class="btn" href="${esc(CREDITS.link)}" target="_blank" rel="noopener noreferrer">Report an issue or send feedback</a></div>
+    <div class="card"><h3>Privacy</h3><p class="note" style="margin-top:0">Mahtab collects no data. Your position and settings stay on this phone.</p><button class="btn" id="privBtn">Read the privacy policy</button></div>
+    <p class="note" style="text-align:center"><span id="verTap">Version ${APP_VERSION}</span></p>`;
+    $("#back").onclick = () => history.length > 1 ? history.back() : go("settings");
+    $("#privBtn").onclick = () => go("privacy");
+    $("#verTap").onclick = () => { this.taps = (this.taps || 0) + 1; clearTimeout(this.t); this.t = setTimeout(() => this.taps = 0, 3000); if (this.taps >= 7) { this.taps = 0; S.dev = !S.dev; save(); toast(S.dev ? "Developer options on, see Settings" : "Developer options off"); } };
+  },
+  update() {}
+};
+const Privacy = {
+  mount(el) { el.innerHTML = `<button class="btn sm" id="back" style="margin:12px 0 0">‹ Back</button><h2>Privacy policy</h2><div class="card prose">${PRIVACY_HTML}</div>`; $("#back").onclick = () => history.length > 1 ? history.back() : go("about"); },
+  update() {}
+};
+
+const VEC = {"daily":[{"date":[2026,9,1],"v":[266,276,347,714,903,1071,1074,1161,1394]},{"date":[2026,9,2],"v":[266,276,347,714,903,1071,1074,1161,1393]},{"date":[2026,9,3],"v":[266,276,347,713,903,1070,1073,1160,1393]},{"date":[2026,9,4],"v":[265,275,346,713,903,1070,1073,1160,1393]},{"date":[2026,9,5],"v":[265,275,346,713,903,1069,1072,1159,1392]},{"date":[2026,9,6],"v":[265,275,346,712,903,1069,1072,1159,1392]},{"date":[2026,9,7],"v":[265,275,346,712,903,1068,1071,1158,1392]},{"date":[2026,9,8],"v":[265,275,346,712,903,1068,1071,1158,1391]},{"date":[2026,9,9],"v":[264,274,346,712,903,1068,1071,1158,1391]},{"date":[2026,9,10],"v":[264,274,346,711,903,1067,1070,1157,1391]},{"date":[2026,9,11],"v":[264,274,345,711,903,1067,1070,1157,1390]},{"date":[2026,9,12],"v":[264,274,345,711,903,1066,1069,1156,1390]},{"date":[2026,9,13],"v":[264,274,345,711,903,1066,1069,1156,1390]},{"date":[2026,9,14],"v":[264,274,345,710,903,1066,1069,1156,1390]},{"date":[2026,9,15],"v":[263,273,345,710,903,1065,1068,1155,1389]},{"date":[2026,9,16],"v":[263,273,345,710,903,1065,1068,1155,1389]},{"date":[2026,9,17],"v":[263,273,345,710,903,1064,1067,1154,1389]},{"date":[2026,9,18],"v":[263,273,345,709,903,1064,1067,1154,1389]},{"date":[2026,9,19],"v":[263,273,345,709,903,1064,1067,1154,1388]},{"date":[2026,9,20],"v":[263,273,345,709,903,1063,1066,1153,1388]},{"date":[2026,9,21],"v":[263,273,345,709,904,1063,1066,1153,1388]},{"date":[2026,9,22],"v":[263,273,345,709,904,1063,1066,1153,1388]},{"date":[2026,9,23],"v":[262,272,345,709,904,1063,1066,1153,1388]},{"date":[2026,9,24],"v":[262,272,345,709,904,1062,1065,1152,1387]},{"date":[2026,9,25],"v":[262,272,345,708,904,1062,1065,1152,1387]},{"date":[2026,9,26],"v":[262,272,345,708,904,1062,1065,1152,1387]},{"date":[2026,9,27],"v":[262,272,345,708,904,1062,1065,1152,1387]},{"date":[2026,9,28],"v":[262,272,345,708,904,1061,1064,1151,1387]},{"date":[2026,9,29],"v":[262,272,345,708,904,1061,1064,1151,1387]},{"date":[2026,9,30],"v":[262,272,345,708,904,1061,1064,1151,1387]},{"date":[2026,9,31],"v":[262,272,345,708,904,1061,1064,1151,1386]}],"ram":[{"date":[2027,1,8],"v":[293,303,376,739,935,1094,1181,1417,791]},{"date":[2027,1,9],"v":[293,303,376,739,935,1094,1181,1417,791]},{"date":[2027,1,10],"v":[293,303,376,739,935,1094,1181,1417,791]},{"date":[2027,1,11],"v":[293,303,376,739,935,1095,1182,1417,792]},{"date":[2027,1,12],"v":[293,303,375,739,935,1095,1182,1417,792]},{"date":[2027,1,13],"v":[293,303,375,739,934,1095,1182,1417,792]},{"date":[2027,1,14],"v":[293,303,375,739,934,1095,1182,1417,792]},{"date":[2027,1,15],"v":[292,302,375,738,934,1095,1182,1417,793]},{"date":[2027,1,16],"v":[292,302,375,738,934,1095,1182,1417,793]},{"date":[2027,1,17],"v":[292,302,375,738,934,1095,1182,1417,793]},{"date":[2027,1,18],"v":[292,302,374,738,933,1095,1182,1417,793]},{"date":[2027,1,19],"v":[292,302,374,738,933,1095,1182,1417,793]},{"date":[2027,1,20],"v":[292,302,374,738,933,1095,1182,1417,793]},{"date":[2027,1,21],"v":[292,302,374,738,932,1095,1182,1417,793]},{"date":[2027,1,22],"v":[291,301,373,738,932,1095,1182,1417,794]},{"date":[2027,1,23],"v":[291,301,373,738,932,1095,1182,1417,794]},{"date":[2027,1,24],"v":[291,301,373,738,931,1095,1182,1417,794]},{"date":[2027,1,25],"v":[291,301,373,737,931,1095,1182,1417,794]},{"date":[2027,1,26],"v":[291,301,372,737,930,1095,1182,1416,794]},{"date":[2027,1,27],"v":[290,300,372,737,930,1095,1182,1416,795]},{"date":[2027,1,28],"v":[290,300,372,737,930,1095,1182,1416,795]},{"date":[2027,1,29],"v":[290,300,371,737,929,1095,1182,1416,795]},{"date":[2027,1,30],"v":[289,299,371,737,929,1095,1182,1416,796]},{"date":[2027,1,31],"v":[289,299,371,736,928,1095,1182,1416,796]},{"date":[2027,1,32],"v":[289,299,370,736,928,1095,1182,1415,796]},{"date":[2027,1,33],"v":[289,299,370,736,927,1095,1182,1415,796]},{"date":[2027,1,34],"v":[288,298,369,736,926,1095,1182,1415,797]},{"date":[2027,1,35],"v":[288,298,369,735,926,1095,1182,1415,797]},{"date":[2027,1,36],"v":[288,298,369,735,925,1095,1182,1415,797]},{"date":[2027,1,37],"v":[287,297,368,735,925,1095,1182,1414,798]}],"data":{"date":[2026,10,3],"v":[262,272,345,708,904,1060,1063,1150,1386]}};
+function runSelfTest() {
+  const T = { latD: 5, latM: 29.0418, latH: "N", lonD: 0, lonM: 9.5619, lonH: "E", tz: 0, meth: "Umm al-Qura (Makkah)", madh: "Salafi", offD: 5, offM: 3, suh: 10, cF: 18, cI: 18, cM: 0 };
+  let n = 0, bad = 0;
+  const k9 = ["suh", "fajr", "rise", "zohar", "asr", "set", "mag", "isha", "iend"], k2 = ["suh", "fajr", "rise", "zohar", "asr", "mag", "isha", "iend", "fast"];
+  for (const r of VEC.daily) { const c = calcDay(...r.date, T); k9.forEach((k, i) => { n++; if (c[k] !== r.v[i]) bad++; }); }
+  for (const r of VEC.ram) { const c = calcDay(...r.date, T); k2.forEach((k, i) => { n++; if (c[k] !== r.v[i]) bad++; }); }
+  { const c = calcDay(...VEC.data.date, T); k9.forEach((k, i) => { n++; if (c[k] !== VEC.data.v[i]) bad++; }); }
+  const q = qibla(T, 344, 0), m = moonCalc(T, { y: 2026, m: 10, d: 3 }, 285, 322.4);
+  const chk = (a, b) => { n++; if (Math.abs(a - b) > 1e-6) bad++; };
+  chk(q.bearing, 63.591253456634036); chk(q.nm, 2493.8488506171875);
+  chk(m.altt, 53.10845660814838); chk(m.az, 76.96183113994161); chk(m.illum, 0.35399559684708476); chk(m.W, 11.043862742116383); chk(m.ARCV, 68.48827877962621);
+  return bad ? `<span class="bad-t">✘ ${bad} of ${n} values differ from the workbook.</span>` : `<span class="ok-t">✔ All ${n} values match the workbook (31 days of Daily, 30 of Ramadan, Data, Qibla and Moon).</span>`;
+}
+
+
+/* =====================================================================
+   ROUTER + TICK
+   ===================================================================== */
+const SCREENS = { today: Today, daily: Daily, ramadan: Ramadan, qibla: Qibla, moon: Moon, settings: Settings, about: About, privacy: Privacy };
+let cur = null;
+function route() {
+  autoRamadan();
+  if (!S.setupDone || posErrors(S).length) { Onboard.show(); $("#chip").textContent = ""; return; }
+  const v = SCREENS[location.hash.slice(1)] ? location.hash.slice(1) : (SCREENS[S.view] ? S.view : "today");
+  S.view = v; save(); cur = SCREENS[v];
+    $$("#nav button").forEach(b => { if (b.dataset.v === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  const el = $("#view"); el.dataset.v = v; cur.mount(el); cur.update(); scrollTo(0, 0);
+  $("#chip").innerHTML = `<b>${posText()}</b> · ${tzText()} · ${S.meth} · ${S.madh}`;
+}
+function refresh() {
+  $("#chip").innerHTML = `<b>${posText()}</b> · ${tzText()} · ${S.meth} · ${S.madh}`;
+  if (cur && cur.update && cur !== Settings) cur.update();
+}
+addEventListener("hashchange", route);
+/* ambient light under the finger when pressing controls in night mode */
+document.addEventListener("pointerdown", e => {
+  if (document.documentElement.dataset.theme !== "dark" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const t = e.target.closest("button, .strip, summary, tbody tr, label.row");
+  if (!t) return;
+  const g = document.createElement("div"); g.className = "glowfx"; g.style.left = e.clientX + "px"; g.style.top = e.clientY + "px";
+  document.body.appendChild(g); setTimeout(() => g.remove(), 850);
+  t.classList.add("lit"); setTimeout(() => t.classList.remove("lit"), 420);
+}, { passive: true });
+applyTheme();
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (!S.theme) applyTheme(); });
+route();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.setupDone) { autoRamadan(); if (cur && cur.update) cur.update(); } });
+try { const A = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (A) A.addListener("backButton", () => { if (location.hash && location.hash !== "#today") history.back(); else A.exitApp(); }); } catch (e) {}
+setInterval(() => { if (cur === Today) Today.tick(); }, 1000);
+setInterval(() => { if (cur === Today || cur === Daily || cur === Ramadan) cur.update(); }, 60000);
+</script>
+</body>
+</html>

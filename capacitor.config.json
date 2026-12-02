@@ -1,0 +1,8 @@
+{
+  "appId": "com.seaway.mahtab",
+  "appName": "Mahtab",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "android": { "allowMixedContent": false },
+  "plugins": { "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#000000" } }
+}
